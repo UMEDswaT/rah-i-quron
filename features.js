@@ -1,0 +1,88 @@
+/* Роҳи Қуръон — бахшҳои иловагӣ. Матни оятҳо аз Tanzil тағйир дода намешавад. */
+(function(){
+"use strict";
+const nav=document.getElementById("nav");
+const main=document.getElementById("main");
+const quran=()=>Array.isArray(window.QURAN_SHORT_SURAHS)?window.QURAN_SHORT_SURAHS:[];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const addNav=(id,label,icon)=>{if(nav&&!nav.querySelector('[data-page="'+id+'"]')){const b=document.createElement("button");b.className="nav-link";b.dataset.page=id;b.innerHTML=icon+' <span>'+label+'</span>';nav.appendChild(b);}};
+addNav("daily","Ояти рӯз","۞");
+addNav("adhkar","Дуо ва зикр","☪");
+addNav("tasbih","Тасбеҳ","●");
+addNav("qsearch","Ҷустуҷӯи оят","⌕");
+const attribution="OpenDua dataset v0.0.5 (https://opendua.org), by Ihsan Labs at the Human Development Fund. Based on Hisn al-Muslim by Sa'id ibn Ali ibn Wahf al-Qahtani. OpenDua editorial text, dataset structure and the recitation by Muhammad Jumah are licensed CC BY 4.0. OpenDua makes no ownership claim over the underlying religious texts.";
+function shell(title,sub,body){return '<article class="content-panel feature-panel"><span class="eyebrow">РОҲИ ҚУРЪОН</span><h1>'+title+'</h1><p>'+sub+'</p>'+body+'</article>';}
+function renderFeature(key){
+ const views={
+ daily:()=>{const all=quran();if(!all.length)return shell("Ояти рӯз","Маълумоти сураҳо ҳоло бор нашудааст.","");const day=Math.floor(Date.now()/86400000);const s=all[(day*17)%all.length];const n=(day*31)%s.ayahs.length;return shell("Ояти рӯз","Ҳар рӯз як оят барои мутолиа ва тадаббур.",'<div class="daily-verse"><p class="quran-arabic" dir="rtl" lang="ar">'+esc(s.ayahs[n])+'</p><p class="notice">'+esc(s.tg)+' · сураи '+s.id+' · ояти '+(n+1)+'</p><button class="primary" data-open-daily="'+s.id+'" data-ayah="'+(n+1)+'">Кушодани сура</button></div><p class="source-credit">Матни арабӣ: Tanzil Project, Uthmani 1.1.</p>');},
+ tasbih:()=>shell("Тасбеҳи электронӣ","Шумораи зикр дар ҳамин телефон нигоҳ дошта мешавад.",'<div class="tasbih-box"><div id="tasbihCount" class="tasbih-count">0</div><button id="tasbihTap" class="primary tasbih-tap">Зикр кардам</button><div class="surah-controls"><button id="tasbihMinus">− 1</button><button id="tasbihReset">Аз нав</button><button id="tasbih33">Ҳадаф 33</button><button id="tasbih99">Ҳадаф 99</button></div><p id="tasbihGoal" class="notice">Ҳадаф интихоб нашудааст.</p></div>'),
+ qsearch:()=>shell("Ҷустуҷӯи оятҳо","Ҷустуҷӯ дар матни арабии ҳамаи 114 сура. Барои ҷустуҷӯи маънои тоҷикӣ тарҷумаи сураро кушоед.",'<input id="quranSearchInput" class="search" type="search" placeholder="Калимаи арабиро ворид кунед…"><p id="quranSearchCount" class="notice">Калимаи арабиро ҷустуҷӯ кунед.</p><div id="quranSearchResults" class="surah-list"></div>'),
+ adhkar:()=>shell("Дуо ва зикрҳои рӯзмарра","Маҷмӯаи Ҳиснул-муслим. Матни арабӣ ва истиноди манбаъ аз OpenDua бор карда мешаванд.",'<div class="surah-controls"><button class="bookmark" data-adhkar-load>Бор кардани рӯйхати зикрҳо</button></div><div id="adhkarStatus" class="notice">Барои гирифтани рӯйхати пурра интернет лозим аст. Матнҳои тасдиқнашуда илова карда намешаванд.</div><div id="adhkarList" class="surah-list"></div><div id="adhkarDetail"></div><p class="source-credit">'+esc(attribution)+' <a href="https://opendua.org/licence/data" target="_blank" rel="noopener">Иҷозатнома</a>.</p>')
+ };
+ main.innerHTML=views[key]();
+ document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===key));
+ document.getElementById("sidebar")?.classList.remove("open");
+}
+const previousRender=window.render;
+if(typeof previousRender==="function"){
+ window.render=function(key){if(["daily","adhkar","tasbih","qsearch"].includes(key))renderFeature(key);else previousRender(key);};
+}
+// render() in the original classic script is a global lexical binding; replace it directly.
+try{const original=render;render=function(key){if(["daily","adhkar","tasbih","qsearch"].includes(key))renderFeature(key);else original(key);};}catch(_){}
+function searchQuran(value){
+ const term=value.trim();const out=document.getElementById("quranSearchResults"),count=document.getElementById("quranSearchCount");if(!out||!count)return;
+ out.replaceChildren();if(!term){count.textContent="Калимаи арабиро ҷустуҷӯ кунед.";return;}
+ let found=0;for(const s of quran()){for(let i=0;i<s.ayahs.length;i++){if(s.ayahs[i].includes(term)){found++;if(found<=100){const b=document.createElement("button");b.className="surah-card";b.innerHTML="<strong>"+esc(s.tg)+" · ояти "+(i+1)+"</strong><span class='surah-card-arabic' dir='rtl'>"+esc(s.ayahs[i])+"</span>";b.addEventListener("click",()=>{render("surahs");openSurah(s.id);});out.appendChild(b);}}}}
+ count.textContent="Ёфт шуд: "+found+" оят"+(found>100+" · 100 натиҷаи аввал нишон дода шуд":"");
+}
+function getCount(){try{return Math.max(0,Number(localStorage.getItem("rqTasbih")||0)||0)}catch(_){return 0}}
+function setCount(n){try{localStorage.setItem("rqTasbih",String(Math.max(0,n)))}catch(_){}const el=document.getElementById("tasbihCount");if(el)el.textContent=String(Math.max(0,n));}
+let goal=0;
+document.addEventListener("click",async e=>{
+ if(e.target.closest("#tasbihTap"))setCount(getCount()+1);
+ if(e.target.closest("#tasbihMinus"))setCount(getCount()-1);
+ if(e.target.closest("#tasbihReset"))setCount(0);
+ if(e.target.closest("#tasbih33")||e.target.closest("#tasbih99")){goal=e.target.closest("#tasbih33")?33:99;const g=document.getElementById("tasbihGoal");if(g)g.textContent="Ҳадаф: "+goal+" · боқимонда: "+Math.max(0,goal-getCount());}
+ if(e.target.closest("#tasbihTap")&&goal){const g=document.getElementById("tasbihGoal");if(g)g.textContent="Ҳадаф: "+goal+" · боқимонда: "+Math.max(0,goal-getCount());}
+ if(e.target.closest("[data-open-daily]")){const b=e.target.closest("[data-open-daily]");render("surahs");openSurah(Number(b.dataset.openDaily));}
+ if(e.target.closest("[data-adhkar-load]"))loadAdhkar();
+});
+document.addEventListener("input",e=>{if(e.target.id==="quranSearchInput")searchQuran(e.target.value);});
+async function loadAdhkar(){
+ const status=document.getElementById("adhkarStatus"),list=document.getElementById("adhkarList");if(!status||!list)return;
+ status.textContent="Рӯйхат бор мешавад…";list.replaceChildren();
+ try{
+  const response=await fetch("https://api.opendua.org/v2/collections/hisn-al-muslim/chapters",{headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("Манбаи OpenDua ҷавоби дуруст надод ("+response.status+").");
+  const payload=await response.json();const chapters=Array.isArray(payload)?payload:(payload.chapters||payload.data?.chapters||payload.data||[]);
+  if(!Array.isArray(chapters)||!chapters.length)throw new Error("Шакли маълумоти боби зикрҳо тасдиқ нашуд.");
+  chapters.forEach(ch=>{const b=document.createElement("button");b.className="surah-card";b.textContent=ch.title||ch.name||("Боби "+(ch.number||""));b.addEventListener("click",()=>loadChapter(ch));list.appendChild(b);});
+  status.textContent="Бобҳо: "+chapters.length+". Барои дидани матн бобро интихоб кунед. Манбаъ: OpenDua / Ҳиснул-муслим.";
+ }catch(err){status.textContent=(err.message||"Хато ҳангоми боркунӣ.")+" Пайвасти интернетро санҷед. Матни тахминӣ нишон дода намешавад.";}
+}
+async function loadChapter(ch){
+ const detail=document.getElementById("adhkarDetail");if(!detail)return;detail.textContent="Матни боб бор мешавад…";
+ try{
+  const id=encodeURIComponent(ch.id);const response=await fetch("https://api.opendua.org/v2/collections/hisn-al-muslim/chapters/"+id,{headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("Ҷавоби сервер: "+response.status);
+  const payload=await response.json();const entries=payload.entries||payload.data?.entries||payload.chapter?.entries||[];
+  detail.replaceChildren();const h=document.createElement("h2");h.textContent=ch.title||"Зикрҳо";detail.appendChild(h);
+  if(!Array.isArray(entries)||!entries.length){detail.textContent="Дар ин ҷавоби сервер матни сабтҳо нест. Лутфан аз нав кӯшиш кунед.";return;}
+  entries.forEach(entry=>{const b=document.createElement("button");b.className="surah-card";b.textContent=entry.title||entry.id||"Дуо";b.addEventListener("click",()=>loadEntry(entry));detail.appendChild(b);});
+ }catch(err){detail.textContent="Матни боб дастрас нашуд: "+(err.message||"хатои номаълум");}
+}
+async function loadEntry(entry){
+ const detail=document.getElementById("adhkarDetail");if(!detail||!entry.id)return;
+ detail.textContent="Дуо бор мешавад…";
+ try{
+  const response=await fetch("https://api.opendua.org/v2/entries/"+encodeURIComponent(entry.id),{headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("Ҷавоби сервер: "+response.status);
+  const data=await response.json();const root=data.entry||data.data||data;
+  const blocks=[];function walk(x){if(!x||typeof x!=="object")return;if(Array.isArray(x)){x.forEach(walk);return;}if(x.dua&&x.dua.arabic)blocks.push(x.dua);for(const [k,v] of Object.entries(x))if(k!=="dua")walk(v);}
+  walk(root);detail.replaceChildren();const h=document.createElement("h2");h.textContent=root.title||entry.title||"Дуо";detail.appendChild(h);
+  if(!blocks.length){detail.textContent="Матни арабии ин сабт аз API гирифта нашуд; барои пешгирии хато намоиш дода нашуд.";return;}
+  blocks.forEach(d=>{const p=document.createElement("p");p.className="quran-arabic";p.dir="rtl";p.lang="ar";p.textContent=d.arabic;detail.appendChild(p);if(d.transliteration){const t=document.createElement("p");t.textContent="Талаффуз: "+d.transliteration;detail.appendChild(t);}if(d.translation){const tr=document.createElement("p");tr.textContent="Маъно (англисӣ): "+d.translation;detail.appendChild(tr);} (d.references||[]).forEach(ref=>{const r=document.createElement("p");r.className="source-credit";r.textContent=ref.source||ref.text||JSON.stringify(ref);detail.appendChild(r);});});
+  const ref=document.createElement("p");ref.className="source-credit";ref.textContent="Манбаъ: Ҳиснул-муслим · OpenDua.";detail.appendChild(ref);
+ }catch(err){detail.textContent="Дуо дастрас нашуд: "+(err.message||"хатои номаълум");}
+}
+})();
