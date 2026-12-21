@@ -43,7 +43,8 @@ jobs:
 
       - name: Prepare web assets
         run: |
-          mkdir -p www
+          mkdir -p www assets
+          cp logo.svg assets/logo.svg
           cp index.html styles.css app.js features.js prayer.js logo.svg surahs-data.js manifest.json sw.js SOURCES.md QURAN_TEXT_NOTICE.md www/
 
       - name: Create Android project
@@ -51,6 +52,9 @@ jobs:
 
       - name: Copy app into Android project
         run: npx cap sync android
+
+      - name: Generate Android launcher icon and splash screen
+        run: npx @capacitor/assets generate --android --iconBackgroundColor '#075b46' --splashBackgroundColor '#075b46'
 
       - name: Build APK
         working-directory: android
