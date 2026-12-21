@@ -196,3 +196,91 @@ document.addEventListener("input",e=>{if(e.target.id==="surahSearch")drawSurahLi
   if(feedback)feedback.textContent=answer.dataset.tajwidAnswer==="correct"?"Дуруст: чор ҳукм — изҳор, идғом, иқлоб ва ихфо.":"Ҷавоб дуруст нест. Чор ҳукмро аз нав хонед ва такрор кунед.";
  });
 })();
+
+
+// Марҳилаи нав: нишонагузорӣ ва пайгирии мутолиаи сураҳо.
+(function(){
+ const readKey="rqReadSurahs", savedKey="rqSavedSurahs";
+ const getIds=key=>readLocalArray(key).filter(x=>/^\d+$/.test(x));
+ const isMarked=(key,id)=>getIds(key).includes(String(id));
+ const toggleId=(key,id)=>{
+  const values=getIds(key),value=String(id);
+  const next=values.includes(value)?values.filter(x=>x!==value):[...values,value];
+  writeLocalArray(key,next);
+  return next.includes(value);
+ };
+ const baseDrawSurahList=drawSurahList;
+ drawSurahList=function(query=""){
+  baseDrawSurahList(query);
+  const list=document.getElementById("surahList");
+  if(!list)return;
+  list.querySelectorAll("[data-surah-open]").forEach(button=>{
+   const id=button.dataset.surahOpen;
+   const status=document.createElement("small");
+   status.className="surah-status";
+   const read=isMarked(readKey,id),saved=isMarked(savedKey,id);
+   status.textContent=(read?"✓ Мутолиа шуд":"")+(read&&saved?" · ":"")+(saved?"☆ Нигоҳ дошта шуд":"");
+   if(status.textContent)button.appendChild(status);
+  });
+ };
+ const baseOpenSurah=openSurah;
+ openSurah=function(id){
+  baseOpenSurah(id);
+  const s=(window.QURAN_SHORT_SURAHS||[]).find(x=>x.id===Number(id));
+  const detail=document.getElementById("surahContent");
+  if(!s||!detail)return;
+  const controls=document.createElement("div");
+  controls.className="surah-controls";
+  const read=document.createElement("button");
+  read.type="button";read.className="bookmark";read.dataset.markSurahRead=String(id);
+  const saved=document.createElement("button");
+  saved.type="button";saved.className="bookmark";saved.dataset.saveSurah=String(id);
+  function refresh(){
+   read.textContent=isMarked(readKey,id)?"✓ Мутолиа шуд — бекор кардан":"□ Сураро мутолиашуда қайд кардан";
+   saved.textContent=isMarked(savedKey,id)?"★ Аз нигоҳдоштаҳо хориҷ кардан":"☆ Сураро нигоҳ доштан";
+  }
+  refresh();controls.append(read,saved);
+  const heading=detail.querySelector("h2");
+  if(heading)heading.after(controls);else detail.prepend(controls);
+ };
+ const baseRender=render;
+ render=function(key){
+  baseRender(key);
+  if(key==="saved")drawSavedSurahs();
+  if(key==="progress")drawSurahReadingProgress();
+ };
+ function drawSavedSurahs(){
+  const panel=document.querySelector(".content-panel");
+  if(!panel)return;
+  const ids=getIds(savedKey);
+  const section=document.createElement("section");section.id="savedSurahList";
+  const heading=document.createElement("h2");heading.textContent="Сураҳои нигоҳдошта";section.appendChild(heading);
+  if(!ids.length){const empty=document.createElement("p");empty.textContent="Ҳоло сурае нигоҳ дошта нашудааст.";section.appendChild(empty);}
+  ids.sort((a,b)=>Number(a)-Number(b)).forEach(id=>{
+   const s=(window.QURAN_SHORT_SURAHS||[]).find(x=>x.id===Number(id));if(!s)return;
+   const b=document.createElement("button");b.className="surah-card";b.dataset.savedSurahOpen=id;
+   const name=document.createElement("strong");name.textContent=s.tg+" · "+s.name;
+   const count=document.createElement("small");count.textContent=s.ayahs.length+" оят";
+   b.append(name,count);section.appendChild(b);
+  });
+  panel.appendChild(section);
+ }
+ function drawSurahReadingProgress(){
+  const panel=document.querySelector(".content-panel");if(!panel||document.getElementById("surahReadingProgress"))return;
+  const read=getIds(readKey),total=(window.QURAN_SHORT_SURAHS||[]).length||114;
+  const section=document.createElement("section");section.id="surahReadingProgress";
+  const heading=document.createElement("h2");heading.textContent="Пешрафти мутолиаи Қуръон";
+  const count=document.createElement("p");count.textContent=read.length+" аз "+total+" сура мутолиашуда";
+  const track=document.createElement("div");track.className="progress-track";
+  const fill=document.createElement("span");fill.style.width=Math.min(100,Math.round(read.length/total*100))+"%";track.appendChild(fill);
+  section.append(heading,count,track);panel.appendChild(section);
+ }
+ document.addEventListener("click",event=>{
+  const read=event.target.closest("[data-mark-surah-read]");
+  if(read){const id=read.dataset.markSurahRead;toggleId(readKey,id);openSurah(id);}
+  const save=event.target.closest("[data-save-surah]");
+  if(save){const id=save.dataset.saveSurah;toggleId(savedKey,id);openSurah(id);}
+  const saved=event.target.closest("[data-saved-surah-open]");
+  if(saved)openSurah(saved.dataset.savedSurahOpen);
+ });
+})();
