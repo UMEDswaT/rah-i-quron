@@ -79,7 +79,7 @@ async function loadChapter(ch){
  try{
   const id=encodeURIComponent(ch.id);const response=await fetch("https://api.opendua.org/v2/collections/hisn-al-muslim/chapters/"+id,{headers:{Accept:"application/json"}});
   if(!response.ok)throw new Error("Ҷавоби сервер: "+response.status);
-  const payload=await response.json();const entries=payload.entries||payload.data?.entries||payload.chapter?.entries||[];
+  const payload=await response.json();const entries=Array.isArray(payload)?payload:(payload.entries||payload.data?.entries||payload.data||payload.result||[]);
   detail.replaceChildren();const h=document.createElement("h2");h.textContent=ch.title||"Зикрҳо";detail.appendChild(h);
   if(!Array.isArray(entries)||!entries.length){detail.textContent="Дар ин ҷавоби сервер матни сабтҳо нест. Лутфан аз нав кӯшиш кунед.";return;}
   entries.forEach(entry=>{const b=document.createElement("button");b.className="surah-card";b.textContent=entry.title||entry.id||"Дуо";b.addEventListener("click",()=>loadEntry(entry));detail.appendChild(b);});
@@ -92,11 +92,11 @@ async function loadEntry(entry){
   const response=await fetch("https://api.opendua.org/v2/entries/"+encodeURIComponent(entry.id),{headers:{Accept:"application/json"}});
   if(!response.ok)throw new Error("Ҷавоби сервер: "+response.status);
   const data=await response.json();const root=data.entry||data.data||data;
-  const blocks=[];function walk(x){if(!x||typeof x!=="object")return;if(Array.isArray(x)){x.forEach(walk);return;}if(x.dua&&x.dua.arabic)blocks.push(x.dua);for(const [k,v] of Object.entries(x))if(k!=="dua")walk(v);}
+  const blocks=[],recordings=[];function walk(x){if(!x||typeof x!=="object")return;if(Array.isArray(x)){x.forEach(walk);return;}if(x.dua&&x.dua.arabic)blocks.push(x.dua);if(Array.isArray(x.recordings))recordings.push(...x.recordings);for(const [k,v] of Object.entries(x))if(k!=="dua"&&k!=="recordings")walk(v);}
   walk(root);detail.replaceChildren();const h=document.createElement("h2");h.textContent=root.title||entry.title||"Дуо";detail.appendChild(h);
   if(!blocks.length){detail.textContent="Матни арабии ин сабт аз API гирифта нашуд; барои пешгирии хато намоиш дода нашуд.";return;}
-  blocks.forEach(d=>{const p=document.createElement("p");p.className="quran-arabic";p.dir="rtl";p.lang="ar";p.textContent=d.arabic;detail.appendChild(p);if(d.transliteration){const t=document.createElement("p");t.textContent="Талаффуз: "+d.transliteration;detail.appendChild(t);}if(d.translation){const tr=document.createElement("p");tr.textContent="Маъно (англисӣ): "+d.translation;detail.appendChild(tr);} (d.references||[]).forEach(ref=>{const r=document.createElement("p");r.className="source-credit";r.textContent=ref.source||ref.text||JSON.stringify(ref);detail.appendChild(r);});});
-  const ref=document.createElement("p");ref.className="source-credit";ref.textContent="Манбаъ: Ҳиснул-муслим · OpenDua.";detail.appendChild(ref);
+  blocks.forEach(d=>{const p=document.createElement("p");p.className="quran-arabic";p.dir="rtl";p.lang="ar";p.textContent=d.arabic;detail.appendChild(p);if(d.transliteration){const t=document.createElement("p");t.textContent="Талаффуз: "+d.transliteration;detail.appendChild(t);}if(d.translation){const tr=document.createElement("p");tr.textContent="Маъно (англисӣ; тарҷумаи тоҷикӣ ҳоло дастрас нест): "+d.translation;detail.appendChild(tr);} (d.references||[]).forEach(ref=>{const r=document.createElement("p");r.className="source-credit";r.textContent=ref.source||ref.text||JSON.stringify(ref);detail.appendChild(r);});});
+  if(root.sourceReference){const sourceRef=document.createElement("p");sourceRef.className="source-credit";sourceRef.textContent="Ҳиснул-муслим · рақами сабт: "+root.sourceReference;detail.appendChild(sourceRef);}recordings.forEach(rec=>{if(rec.url){const label=document.createElement("p");label.textContent="Қироати аудио";const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=rec.url;audio.style.width="100%";detail.append(label,audio);}});const ref=document.createElement("p");ref.className="source-credit";ref.textContent="Манбаъ: Ҳиснул-муслим · OpenDua.";detail.appendChild(ref);
  }catch(err){detail.textContent="Дуо дастрас нашуд: "+(err.message||"хатои номаълум");}
 }
 })();
