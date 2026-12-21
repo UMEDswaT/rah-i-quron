@@ -152,3 +152,47 @@ function openSurah(id){
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-surah-open]");if(b)openSurah(b.dataset.surahOpen);});
 document.addEventListener("input",e=>{if(e.target.id==="surahSearch")drawSurahList(e.target.value);});
+
+
+// Марҳилаи нав: барномаи муназзами дарсҳои таҷвид.
+(function(){
+ const baseEnhance=enhanceCurrentPage;
+ const tajwidLessons=[
+  ["Махраҷҳои ҳарфҳо","Махраҷ ҷойи баромадани овоз аст. Махраҷҳои умумӣ панҷ гурӯҳанд: фазои даҳон ва гулӯ (ал-ҷавф), гулӯ (ал-ҳалқ), забон (ал-лисон), ду лаб (аш-шафатайн) ва бинӣ (ал-хайшум).","Ҳарфҳои арабӣ аз ҷойҳои гуногун талаффуз мешаванд. Барои муайян кардани махраҷи дақиқи ҳар ҳарф шунидан ва машқ бо устод зарур аст."],
+  ["Нун сокин ва танвин","Барои нун сокин ва танвин чор ҳукми асосӣ ҳаст: изҳор, идғом, иқлоб ва ихфо.","Изҳор — равшан хондан пеш аз ҳарфҳои ҳалқӣ; идғом — дохил кардани овоз ба ҳарфи баъдӣ; иқлоб — табдил ба мими махфӣ пеш аз «ب»; ихфо — хондани байни изҳор ва идғом бо ғунна."],
+  ["Мим сокин","Мим сокин се ҳукми асосӣ дорад: ихфои шафавӣ, идғоми шафавӣ ва изҳори шафавӣ.","Пеш аз «ب» ихфои шафавӣ; пеш аз «م» идғоми шафавӣ; пеш аз дигар ҳарфҳо изҳори шафавӣ хонда мешавад."],
+  ["Мадд","Мадд дароз кардани садо мебошад. Мадди табиӣ одатан ду ҳаракат аст. Баъзе намудҳои мадд бо сабаби ҳамза ё сукун бештар кашида мешаванд.","Миқдори кашиш ба навъи мадд ва қоидаи қироат вобаста аст. Онро аз рӯйи мисолҳои устод ва қироати дуруст омӯзед."],
+  ["Ғунна","Ғунна садои бинӣ мебошад. Дар нун ва мими мушаддад ғунна ба таври равшан риоя мешавад.","Ғуннаро бо бинӣ эҳсос кардан мумкин аст; онро ба садои иловагии аз ҳад зиёд табдил надиҳед."],
+  ["Қалқала","Ҳарфҳои қалқала панҷтоянд: «ق ط ب ج د». Ҳангоми сокин будани онҳо ларзиши кӯтоҳи овоз шунида мешавад.","Қалқала набояд бо илова кардани ҳаракати пурра ё садои зиёдатӣ омехта шавад."]
+ ];
+ function addTajwidCurriculum(){
+  const panel=document.querySelector(".content-panel");
+  if(!panel||document.getElementById("tajwidCurriculum"))return;
+  const section=document.createElement("section");section.id="tajwidCurriculum";
+  const heading=document.createElement("h2");heading.textContent="Барномаи дарсҳои таҷвид";section.appendChild(heading);
+  const intro=document.createElement("p");intro.textContent="Мавзӯъҳоро бо навбат омӯзед. Ин шарҳҳо муқаддимаанд; талаффуз ва татбиқи қоидаҳоро бо омӯзгори соҳибихтисос санҷед.";section.appendChild(intro);
+  tajwidLessons.forEach((lesson,index)=>{
+   const card=document.createElement("article");card.className="lesson-card tajwid-lesson";
+   const title=document.createElement("h3");title.textContent=(index+1)+". "+lesson[0];
+   const body=document.createElement("p");body.textContent=lesson[1];
+   const note=document.createElement("p");note.className="notice";note.textContent=lesson[2];
+   card.append(title,body,note);section.appendChild(card);
+  });
+  const quiz=document.createElement("div");quiz.className="quiz";quiz.id="tajwidQuiz";
+  const q=document.createElement("h3");q.textContent="Санҷиши кӯтоҳ";
+  const prompt=document.createElement("p");prompt.textContent="Ҳукмҳои асосии нун сокин ва танвин чанданд?";
+  quiz.append(q,prompt);
+  [["3","wrong"],["4","correct"],["5","wrong"]].forEach(([label,value])=>{
+   const button=document.createElement("button");button.type="button";button.dataset.tajwidAnswer=value;button.textContent=label;quiz.appendChild(button);
+  });
+  const feedback=document.createElement("p");feedback.id="tajwidFeedback";feedback.setAttribute("aria-live","polite");quiz.appendChild(feedback);
+  section.appendChild(quiz);panel.appendChild(section);
+ }
+ enhanceCurrentPage=function(key){baseEnhance(key);if(key==="tajwid")addTajwidCurriculum();};
+ document.addEventListener("click",function(event){
+  const answer=event.target.closest("[data-tajwid-answer]");
+  if(!answer)return;
+  const feedback=document.getElementById("tajwidFeedback");
+  if(feedback)feedback.textContent=answer.dataset.tajwidAnswer==="correct"?"Дуруст: чор ҳукм — изҳор, идғом, иқлоб ва ихфо.":"Ҷавоб дуруст нест. Чор ҳукмро аз нав хонед ва такрор кунед.";
+ });
+})();
