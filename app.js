@@ -135,7 +135,7 @@ render=function(key){renderWithSurahData(key);if(key==="surahs")drawSurahList();
 function drawSurahList(query=""){
  const list=document.getElementById("surahList"),detail=document.getElementById("surahContent");if(!list||!detail)return;
  detail.innerHTML="";list.hidden=false;const q=query.trim().toLocaleLowerCase();
- const matches=(window.QURAN_SHORT_SURAHS||[]).filter(s=>s.tg.toLocaleLowerCase().includes(q)||s.name.toLocaleLowerCase().includes(q)||s.arabic.includes(query.trim())).sort((a,b)=>a.id-b.id);
+ const matches=(window.QURAN_SHORT_SURAHS||[]).filter(s=>String(s.id).includes(q)||s.tg.toLocaleLowerCase().includes(q)||s.name.toLocaleLowerCase().includes(q)||s.arabic.includes(query.trim())).sort((a,b)=>a.id-b.id);
  list.innerHTML="";
  if(!matches.length){list.textContent="Сура ёфт нашуд.";return;}
  matches.forEach(s=>{const b=document.createElement("button");b.className="surah-card";b.dataset.surahOpen=String(s.id);const name=document.createElement("strong");name.textContent=s.tg+" · "+s.name;const meta=document.createElement("small");meta.textContent=s.ayahs.length+" оят";const arabic=document.createElement("span");arabic.className="surah-card-arabic";arabic.textContent=s.arabic;b.append(name,meta,arabic);list.appendChild(b);});
