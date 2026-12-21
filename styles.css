@@ -10,3 +10,11 @@
 .progress-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #e8eee9}
 .progress-row button{border:1px solid #d5e2da;border-radius:8px;background:#fff;color:#075b46;padding:7px 10px;cursor:pointer}
 @media(max-width:520px){.progress-row{flex-wrap:wrap}.progress-row span:first-child{width:100%}}
+
+.surah-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0}
+.surah-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:16px;border:1px solid #d9e5df;border-radius:14px;background:#fffdf7;color:#174b3d;text-align:left;cursor:pointer}
+.surah-card strong{font-size:1rem}.surah-card small{color:#64756d}.surah-card-arabic{align-self:flex-end;font-family:serif;font-size:1.35rem}
+.quran-verses{display:grid;gap:10px;margin:18px 0}.quran-ayah{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid #e6e3d8;border-radius:12px;background:#fffdf7}
+.ayah-number{flex:0 0 28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#e6f0e9;color:#075b46;font-size:.8rem}
+.quran-arabic{flex:1;margin:0;font-family:"Amiri","Noto Naskh Arabic",serif;font-size:1.65rem;line-height:2.15;text-align:right;color:#182b25}
+.source-credit{font-size:.85rem;color:#68766f;margin-top:20px}.surah-card:focus-visible,.surah-card:hover{outline:2px solid #b99a50;outline-offset:2px}
