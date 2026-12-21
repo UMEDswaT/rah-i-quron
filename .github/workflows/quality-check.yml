@@ -1,0 +1,27 @@
+name: Quality checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  syntax-and-metadata:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: node --check app.js
+      - name: Validate JSON metadata
+        run: |
+          python -m json.tool manifest.json > /dev/null
+      - name: Check required app entry points
+        run: |
+          grep -q 'id="main"' index.html
+          grep -q 'id="sidebar"' index.html
+          grep -q 'id="menuToggle"' index.html
+          grep -q 'function render' app.js
