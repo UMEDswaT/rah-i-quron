@@ -1,7 +1,7 @@
 {
   "appId": "tj.umedswat.rahiquron",
   "appName": "Роҳи Қуръон",
-  "webDir": ".",
+  "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
     "androidScheme": "https"
