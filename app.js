@@ -1,4 +1,6 @@
 const main=document.getElementById("main");
+function readLocalArray(key){try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value.filter(x=>typeof x==="string"):[]}catch(_){return []}}
+function writeLocalArray(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(_){return false}}
 const letters=[["ا","алиф"],["ب","бо"],["ت","то"],["ث","со"],["ج","ҷим"],["ح","ҳо"],["خ","хо"],["د","дол"],["ذ","зол"],["ر","ро"],["ز","зо"],["س","син"],["ش","шин"],["ص","сод"],["ض","зод"],["ط","то"],["ظ","зо"],["ع","айн"],["غ","ғайн"],["ف","фо"],["ق","қоф"],["ك","коф"],["ل","лом"],["م","мим"],["ن","нун"],["ه","ҳо"],["و","вов"],["ي","йо"]];
 const pages={
 home:document.querySelector("#main").innerHTML,
@@ -12,7 +14,7 @@ surahs:'<article class="content-panel"><span class="eyebrow">ҚУРЪОНИ КА
 saved:'<article class="content-panel"><h1>Дарсҳои нигоҳдошта</h1><p id="savedList"></p></article>',
 about:'<article class="content-panel"><h1>Дар бораи «Роҳи Қуръон»</h1><p>Лоиҳаи омӯзишии тоҷикӣ барои шурӯъкунандагон. Мазҳаб: ҳанафӣ. Рангҳо: сабзи зумуррадӣ, тиллоӣ ва сафеди гарм.</p><h2>Қоидаи эътимоднокӣ</h2><ul><li>Матни Қуръон бетағйир ва бо нишон додани манбаъ истифода мешавад.</li><li>Тарҷума ва шарҳ аз матни аслӣ ҷудо нишон дода мешаванд.</li><li>Ҳадис бо манбаъ ва дараҷаи санҷидашуда оварда мешавад.</li><li>Масъалаҳои фиқҳӣ бо манбаъҳои ҳанафӣ санҷида мешаванд.</li></ul><p>Манбаи матни Қуръон барои марҳилаи оянда: Tanzil.net — CC BY 3.0 бо риояи талаботи нисбатдиҳӣ.</p></article>'
 };
-function render(key){main.innerHTML=pages[key]||pages.home;document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===key));document.getElementById("sidebar").classList.remove("open");if(key==="letters"){document.getElementById("lettersGrid").innerHTML=letters.map(x=>'<div class="letter"><strong>'+x[0]+'</strong><small>'+x[1]+'</small></div>').join("")}if(key==="saved"){let s=JSON.parse(localStorage.getItem("rqSaved")||"[]");document.getElementById("savedList").textContent=s.length?s.join(" · "):"Ҳоло ягон дарс нигоҳ дошта нашудааст."}}
+function render(key){main.innerHTML=pages[key]||pages.home;document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===key));document.getElementById("sidebar").classList.remove("open");if(key==="letters"){document.getElementById("lettersGrid").innerHTML=letters.map(x=>'<div class="letter"><strong>'+x[0]+'</strong><small>'+x[1]+'</small></div>').join("")}if(key==="saved"){let s=readLocalArray("rqSaved");document.getElementById("savedList").textContent=s.length?s.join(" · "):"Ҳоло ягон дарс нигоҳ дошта нашудааст."}}
 document.addEventListener("click",e=>{let g=e.target.closest("[data-go]");if(g)render(g.dataset.go);let n=e.target.closest("[data-page]");if(n)render(n.dataset.page)});
 document.getElementById("menuToggle").addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
@@ -82,7 +84,7 @@ document.addEventListener("click",e=>{
  const nav=e.target.closest("[data-page]"); if(nav)enhanceCurrentPage(nav.dataset.page);
  const go=e.target.closest("[data-go]"); if(go)enhanceCurrentPage(go.dataset.go);
  const bm=e.target.closest("[data-bookmark]");
- if(bm){const key=bm.dataset.bookmark;const saved=JSON.parse(localStorage.getItem("rqSaved")||"[]");if(!saved.includes(key))saved.push(key);localStorage.setItem("rqSaved",JSON.stringify(saved));bm.textContent="✓ Дарс нигоҳ дошта шуд";}
+ if(bm){const key=bm.dataset.bookmark;const saved=readLocalArray("rqSaved");if(!saved.includes(key))saved.push(key);bm.textContent=writeLocalArray("rqSaved",saved)?"✓ Дарс нигоҳ дошта шуд":"Нигоҳдорӣ дар ин браузер дастрас нест";}
  const ans=e.target.closest("[data-answer]");
  if(ans){const out=document.getElementById("quizFeedback");if(out)out.textContent=ans.dataset.answer==="correct"?"Дуруст. Ҳарфи «бо» — ب аст.":"Ин ҷавоб дуруст нест. Боз кӯшиш кунед.";}
  const har=e.target.closest("[data-harakat]");
@@ -92,8 +94,8 @@ document.addEventListener("click",e=>{
 
 // Пайгирии пешрафти омӯзиш — маълумот танҳо дар ҳамин дастгоҳ нигоҳ дошта мешавад.
 const lessonNames={start:"Оғози омӯзиш",letters:"Ҳарфҳои арабӣ",harakat:"Ҳаракатҳо ва аломатҳо",tajwid:"Таҷвид ва махраҷ",prayer:"Таҳорат ва намоз",duas:"Дуоҳои рӯзмарра",surahs:"Сураҳои Қуръон"};
-function getCompleted(){try{return JSON.parse(localStorage.getItem("rqCompleted")||"[]")}catch(_){return []}}
-function setCompleted(items){localStorage.setItem("rqCompleted",JSON.stringify([...new Set(items)]))}
+function getCompleted(){return readLocalArray("rqCompleted")}
+function setCompleted(items){return writeLocalArray("rqCompleted",[...new Set(items)])}
 pages.progress='<article class="content-panel"><span class="eyebrow">ПЕШРАФТИ ШАХСӢ</span><h1>Пешрафти омӯзиш</h1><div id="progressSummary"></div><div id="progressLessons"></div><p class="notice">Пешрафт дар ҳамин браузер ва дастгоҳ нигоҳ дошта мешавад. Бо пок кардани маълумоти браузер он метавонад аз байн равад.</p></article>';
 const renderBase=render;
 render=function(key){renderBase(key);if(key==="progress")drawProgress();if(key==="home")drawHomeProgress();};
