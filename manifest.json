@@ -1,0 +1,11 @@
+{
+  "name": "Роҳи Қуръон",
+  "short_name": "Роҳи Қуръон",
+  "lang": "tg",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#faf8f1",
+  "theme_color": "#075b46",
+  "description": "Омӯзиши қироати Қуръон аз сифр ба забони тоҷикӣ",
+  "icons": []
+}
