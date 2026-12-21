@@ -119,5 +119,5 @@ const bottom=document.createElement("nav");bottom.className="bottom-nav";bottom.
 [["home","⌂","Асосӣ"],["surahs","۞","Қуръон"],["namaz","☪","Намоз"],["adhkar","♡","Дуо"],["more","•••","Бештар"]].forEach(([page,icon,label])=>{const b=document.createElement("button");b.className=page==="home"?"bottom-tab active":"bottom-tab";b.dataset.bottomPage=page;b.innerHTML='<span class="bottom-icon">'+icon+'</span><small>'+label+'</small>';bottom.appendChild(b);});
 document.body.appendChild(bottom);
 document.addEventListener("click",e=>{const tab=e.target.closest(".bottom-tab");if(tab)render(tab.dataset.bottomPage);const refresh=e.target.closest("#refreshPrayer");if(refresh){const status=document.getElementById("prayerStatus");if(status)status.textContent="Ҷадвали расмӣ аз нав гирифта мешавад…";render("namaz");}});
-clock();setInterval(clock,1000);
+if(window.__rqClock)clearInterval(window.__rqClock);clock();window.__rqClock=setInterval(clock,1000);
 })();
