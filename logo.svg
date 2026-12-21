@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0a7054"/><stop offset="1" stop-color="#043d31"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#g)"/>
+<circle cx="256" cy="236" r="164" fill="none" stroke="#d9bd7a" stroke-width="7" opacity=".8"/>
+<path d="M115 300 L256 366 L397 300 L397 340 L256 409 L115 340Z" fill="#f8edcf" stroke="#c9a65e" stroke-width="8" stroke-linejoin="round"/>
+<path d="M115 300 Q184 275 256 315 L256 366 Q184 326 115 351Z" fill="#fff9e9" stroke="#c9a65e" stroke-width="6"/>
+<path d="M397 300 Q328 275 256 315 L256 366 Q328 326 397 351Z" fill="#eee0bd" stroke="#c9a65e" stroke-width="6"/>
+<path d="M173 210 L256 168 L339 210 L339 290 L256 330 L173 290Z" fill="#101f1b" stroke="#d8b66d" stroke-width="7"/>
+<path d="M173 232 L339 232 L339 251 L173 251Z" fill="#d8b66d"/>
+<path d="M173 210 L256 168 L339 210 L256 252Z" fill="#172c25" stroke="#d8b66d" stroke-width="5"/>
+<path d="M256 168 L256 112 M238 131 Q256 95 274 131" fill="none" stroke="#f6e6bd" stroke-width="8" stroke-linecap="round"/>
+<text x="256" y="466" text-anchor="middle" font-family="serif" font-size="30" font-weight="bold" fill="#f8edcf">رَاهِ قُرْآن</text>
+</svg>
