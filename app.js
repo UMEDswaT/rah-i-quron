@@ -316,7 +316,7 @@ document.addEventListener("input",e=>{if(e.target.id==="surahSearch")drawSurahLi
   container.textContent="Дархост ба манбаи QuranEnc фиристода шуд…";
   try{
    const urls=[
-    API_ROOT+"/translations/list/tg?localization=tg",
+    API_ROOT+"/translations/list/tg/?localization=tg",
     API_ROOT+"/translation/sura/"+TRANSLATION_KEY+"/"+surahId
    ];
    const responses=await Promise.all(urls.map(url=>fetch(url,{headers:{Accept:"application/json"}})));
