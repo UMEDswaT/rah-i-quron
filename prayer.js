@@ -53,15 +53,25 @@ function parseOfficial(html){
  return parsed;
 }
 async function getRows(){
+ const validate=parsed=>Array.isArray(parsed)&&parsed.length>=20&&parsed.every(r=>/^\\d{4}-\\d{2}-\\d{2}$/.test(r.date)&&[r.fajr,r.dhuhr,r.asr,r.maghrib,r.isha].every(t=>/^\\d{2}:\\d{2}$/.test(t)));
  try{
-  const res=await fetch(SOURCE,{cache:"no-store",headers:{Accept:"text/html"}});
-  if(!res.ok)throw new Error("HTTP "+res.status);
-  const parsed=parseOfficial(await res.text());
+  const remote=await fetch("https://raw.githubusercontent.com/UMEDswaT/rah-i-quron/main/prayer-times.json",{cache:"no-store"});
+  if(!remote.ok)throw new Error("Prayer cache HTTP "+remote.status);
+  const payload=await remote.json(),parsed=payload&&payload.data;
+  if(payload.source!==SOURCE||payload.city!=="Душанбе"||payload.timezone!=="Asia/Dushanbe"||!validate(parsed))throw new Error("Remote timetable validation failed.");
   try{localStorage.setItem("rqOfficialPrayerRows",JSON.stringify(parsed));localStorage.setItem("rqOfficialPrayerFetched",new Date().toISOString());}catch(_){}
   return {data:parsed,source:"live"};
- }catch(e){
-  try{const cached=JSON.parse(localStorage.getItem("rqOfficialPrayerRows")||"[]");if(Array.isArray(cached)&&cached.length>=20)return {data:cached,source:"cached"};}catch(_){}
-  return {data:rows,source:"december"};
+ }catch(remoteError){
+  try{
+   const res=await fetch(SOURCE,{cache:"no-store",headers:{Accept:"text/html"}});
+   if(!res.ok)throw new Error("HTTP "+res.status);
+   const parsed=parseOfficial(await res.text());
+   try{localStorage.setItem("rqOfficialPrayerRows",JSON.stringify(parsed));localStorage.setItem("rqOfficialPrayerFetched",new Date().toISOString());}catch(_){}
+   return {data:parsed,source:"official"};
+  }catch(officialError){
+   try{const cached=JSON.parse(localStorage.getItem("rqOfficialPrayerRows")||"[]");if(validate(cached))return {data:cached,source:"cached"};}catch(_){}
+   return {data:rows,source:"december"};
+  }
  }
 }
 function fmtDate(d){return new Intl.DateTimeFormat("tg-TJ",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(d);}
@@ -76,7 +86,7 @@ function renderPrayer(){
  getRows().then(({data,source})=>{
   const date=today(),row=data.find(x=>x.date===date);
   const status=document.getElementById("prayerStatus");if(!status)return;
-  status.textContent=source==="live"?"Ҷадвали зинда аз сомонаи расмӣ гирифта шуд.":source==="cached"?"Ин ҷадвали расмии қаблан боршуда аст.":"Ҷадвали захиравии расмӣ барои декабри 2026.";
+  status.textContent=source==="live"?"Ҷадвали расмии навшуда тавассути нусхаи санҷидашуда гирифта шуд.":source==="official"?"Ҷадвали зинда аз сомонаи расмӣ гирифта шуд.":source==="cached"?"Ин ҷадвали расмии қаблан боршуда аст.":"Ҷадвали захиравии расмӣ барои декабри 2026.";
   const tbody=document.getElementById("prayerRows");tbody.innerHTML="";
   data.forEach(r=>{const tr=document.createElement("tr");const vals=[r.date,...names.map(n=>r[n[0]])];vals.forEach((v,i)=>{const td=document.createElement("td");td.textContent=i===0?v.slice(8,10)+"."+v.slice(5,7):v;tr.appendChild(td);});if(r.date===date)tr.className="today-prayer-row";tbody.appendChild(tr);});
   const todayBox=document.getElementById("prayerToday");
