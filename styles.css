@@ -36,3 +36,12 @@
 .translation-text{margin:.5rem 0 0;line-height:1.9;font-size:1rem}
 .translation-footnote{margin:.5rem 0 0;padding:.65rem;border-radius:8px;background:rgba(0,0,0,.035);font-size:.88rem;line-height:1.6}
 .translation-panel a{display:inline-block;margin-top:.75rem;color:var(--accent,#075b46);text-underline-offset:3px}
+
+/* Бахшҳои васеъшуда */
+.brand-mark{overflow:hidden}.brand-mark img{width:100%;height:100%;object-fit:cover}
+.feature-panel{max-width:100%}.daily-verse{margin:22px 0;padding:20px;border:1px solid var(--line);border-radius:16px;background:#fffdf7}
+.daily-verse .quran-arabic{font-size:2rem;line-height:2.2;text-align:center;color:var(--deep)}
+.tasbih-box{text-align:center;padding:24px 12px}.tasbih-count{font-size:clamp(56px,15vw,90px);font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
+.tasbih-tap{width:min(230px,70vw);height:min(230px,70vw);border-radius:50%;font-size:1.2rem;box-shadow:0 8px 22px #063f3326}
+.tasbih-box .surah-controls{justify-content:center}.feature-panel .surah-card{min-width:0}.feature-panel #adhkarDetail{margin-top:20px}
+@media(max-width:520px){.daily-verse{padding:14px}.daily-verse .quran-arabic{font-size:1.6rem}}
