@@ -33,7 +33,7 @@ jobs:
       - name: Prepare web assets
         run: |
           mkdir -p www
-          cp index.html styles.css app.js surahs-data.js manifest.json sw.js SOURCES.md QURAN_TEXT_NOTICE.md www/
+          cp index.html styles.css app.js features.js logo.svg surahs-data.js manifest.json sw.js SOURCES.md QURAN_TEXT_NOTICE.md www/
 
       - name: Create Android project
         run: npx cap add android
