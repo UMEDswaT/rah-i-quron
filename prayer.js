@@ -67,7 +67,7 @@ async function getRows(){
 function fmtDate(d){return new Intl.DateTimeFormat("tg-TJ",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(d);}
 function clock(){
  const now=new Date();const el=document.getElementById("localClock");if(el)el.textContent=new Intl.DateTimeFormat("tg-TJ",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,timeZone:"Asia/Dushanbe"}).format(now);
- const header=document.getElementById("topClock");if(header)header.textContent=new Intl.DateTimeFormat("tg-TJ",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Dushanbe"}).format(now);const date=document.getElementById("localDate");if(date)date.textContent=fmtDate(now);
+ const header=document.getElementById("topClock");if(header)header.textContent=new Intl.DateTimeFormat("tg-TJ",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Dushanbe"}).format(now);const date=document.getElementById("localDate");if(date)date.textContent=fmtDate(now);const countdown=document.getElementById("prayerCountdown");if(countdown&&window.__rqNextPrayer){const ms=window.__rqNextPrayer.at-Date.now();if(ms>0){const sec=Math.floor(ms/1000),hh=String(Math.floor(sec/3600)).padStart(2,"0"),mm=String(Math.floor(sec%3600/60)).padStart(2,"0"),ss=String(sec%60).padStart(2,"0");countdown.textContent="То "+window.__rqNextPrayer.name+": "+hh+":"+mm+":"+ss;}else countdown.textContent="Вақти "+window.__rqNextPrayer.name+" расид."; }
 }
 function renderPrayer(){
  const main=document.getElementById("main");if(!main)return;
@@ -82,10 +82,10 @@ function renderPrayer(){
   const todayBox=document.getElementById("prayerToday");
   if(!row){todayBox.innerHTML='<div class="notice">Барои санаи имрӯза ҷадвали расмӣ ҳоло дастрас нест. Аз сомонаи Маркази исломӣ санҷед.</div>';return;}
   const now=new Date();const nowMin=now.getHours()*60+now.getMinutes();
-  const next=names.map(n=>({key:n[0],name:n[1],time:row[n[0]],min:toMinutes(row[n[0]])})).find(x=>x.min>nowMin);
+  let next=names.map(n=>({key:n[0],name:n[1],time:row[n[0]],min:toMinutes(row[n[0]])})).find(x=>x.min>nowMin);let nextDate=date;if(!next){const tomorrow=new Date(now.getTime()+86400000);nextDate=tomorrow.getFullYear()+"-"+String(tomorrow.getMonth()+1).padStart(2,"0")+"-"+String(tomorrow.getDate()).padStart(2,"0");const nextRow=data.find(x=>x.date===nextDate);if(nextRow)next={key:"fajr",name:"Бомдод",time:nextRow.fajr,min:toMinutes(nextRow.fajr)};}window.__rqNextPrayer=next?{name:next.name,at:new Date(nextDate+"T"+next.time+":00+05:00").getTime()}:null;
   const cards=names.map(n=>'<div class="prayer-time-card"><span>'+n[1]+'</span><b>'+row[n[0]]+'</b></div>').join("");
   let nextText=next?("Намози навбатӣ: "+next.name+" · "+next.time):"Намози навбатӣ: Бомдод — ҷадвали рӯзи ояндаро аз манбаи расмӣ санҷед.";
-  todayBox.innerHTML='<div class="prayer-date">'+fmtDate(now)+'</div><div class="prayer-time-grid">'+cards+'</div><div class="next-prayer">'+nextText+'</div><div class="source-credit">Тулӯи офтоб: '+(row.sunrise||"дар ҷадвали дастрас нест")+'</div>';
+  todayBox.innerHTML='<div class="prayer-date">'+fmtDate(now)+'</div><div class="prayer-time-grid">'+cards+'</div><div class="next-prayer">'+nextText+'<div id="prayerCountdown" class="prayer-countdown">Ҳисоб карда мешавад…</div></div><div class="source-credit">Тулӯи офтоб: '+(row.sunrise||"дар ҷадвали дастрас нест")+'</div>';
  }).catch(()=>{const s=document.getElementById("prayerStatus");if(s)s.textContent="Маълумоти ҷадвал ҳоло бор нашуд. Манбаи расмиро кушоед.";});
 }
 function qiblaBearing(lat,lon){const p=Math.PI/180,la1=lat*p,la2=21.4225*p,dl=(39.8262-lon)*p;const y=Math.sin(dl),x=Math.cos(la1)*Math.tan(la2)-Math.sin(la1)*Math.cos(dl);return (Math.atan2(y,x)/p+360)%360;}
