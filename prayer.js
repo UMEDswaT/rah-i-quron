@@ -69,6 +69,7 @@ async function getRows(){
    try{localStorage.setItem("rqOfficialPrayerRows",JSON.stringify(parsed));localStorage.setItem("rqOfficialPrayerFetched",new Date().toISOString());}catch(_){}
    return {data:parsed,source:"official"};
   }catch(officialError){
+   try{const bundled=await fetch("./prayer-times.json",{cache:"no-store"});if(bundled.ok){const payload=await bundled.json();if(payload.source===SOURCE&&payload.city==="Душанбе"&&payload.timezone==="Asia/Dushanbe"&&validate(payload.data))return {data:payload.data,source:"bundled"};}}catch(_){}
    try{const cached=JSON.parse(localStorage.getItem("rqOfficialPrayerRows")||"[]");if(validate(cached))return {data:cached,source:"cached"};}catch(_){}
    return {data:rows,source:"december"};
   }
@@ -86,7 +87,7 @@ function renderPrayer(){
  getRows().then(({data,source})=>{
   const date=today(),row=data.find(x=>x.date===date);
   const status=document.getElementById("prayerStatus");if(!status)return;
-  status.textContent=source==="live"?"Ҷадвали расмии навшуда тавассути нусхаи санҷидашуда гирифта шуд.":source==="official"?"Ҷадвали зинда аз сомонаи расмӣ гирифта шуд.":source==="cached"?"Ин ҷадвали расмии қаблан боршуда аст.":"Ҷадвали захиравии расмӣ барои декабри 2026.";
+  status.textContent=source==="live"?"Ҷадвали расмии навшуда тавассути нусхаи санҷидашуда гирифта шуд.":source==="official"?"Ҷадвали зинда аз сомонаи расмӣ гирифта шуд.":source==="bundled"?"Ҷадвали расмии дохили барнома истифода мешавад.":source==="cached"?"Ин ҷадвали расмии қаблан боршуда аст.":"Ҷадвали захиравии расмӣ барои декабри 2026.";
   const tbody=document.getElementById("prayerRows");tbody.innerHTML="";
   data.forEach(r=>{const tr=document.createElement("tr");const vals=[r.date,...names.map(n=>r[n[0]])];vals.forEach((v,i)=>{const td=document.createElement("td");td.textContent=i===0?v.slice(8,10)+"."+v.slice(5,7):v;tr.appendChild(td);});if(r.date===date)tr.className="today-prayer-row";tbody.appendChild(tr);});
   const todayBox=document.getElementById("prayerToday");
