@@ -77,7 +77,7 @@ async function loadAdhkar(){
 async function loadChapter(ch){
  const detail=document.getElementById("adhkarDetail");if(!detail)return;detail.textContent="Матни боб бор мешавад…";
  try{
-  const id=encodeURIComponent(ch.id);const response=await fetch("https://api.opendua.org/v2/collections/hisn-al-muslim/chapters/"+id,{headers:{Accept:"application/json"}});
+  const id=encodeURIComponent(ch.id);const response=await fetch("https://api.opendua.org/v2/collections/hisn-al-muslim/chapters/"+id+"/entries",{headers:{Accept:"application/json"}});
   if(!response.ok)throw new Error("Ҷавоби сервер: "+response.status);
   const payload=await response.json();const entries=Array.isArray(payload)?payload:(payload.entries||payload.data?.entries||payload.data||payload.result||[]);
   detail.replaceChildren();const h=document.createElement("h2");h.textContent=ch.title||"Зикрҳо";detail.appendChild(h);
