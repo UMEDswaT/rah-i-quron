@@ -1,0 +1,123 @@
+/* Вақти намоз: ҷадвали расмии Маркази исломии Ҷумҳурии Тоҷикистон.
+   Ҷадвали захиравӣ барои декабри 2026; барнома аввал кӯшиш мекунад ҷадвали зиндаро аз сомонаи расмӣ хонад. */
+(function(){
+"use strict";
+const SOURCE="https://shuroiulamo.tj/tj/namaz";
+const rows=[
+["2026-12-01","05:51","07:21","12:40","15:21","17:16","18:46"],
+["2026-12-02","05:52","07:22","12:40","15:20","17:15","18:45"],
+["2026-12-03","05:52","07:23","12:40","15:20","17:15","18:45"],
+["2026-12-04","05:53","07:24","12:40","15:19","17:15","18:45"],
+["2026-12-05","05:53","07:25","12:40","15:19","17:15","18:45"],
+["2026-12-06","05:54","07:26","12:40","15:18","17:15","18:45"],
+["2026-12-07","05:54","07:27","12:40","15:18","17:15","18:45"],
+["2026-12-08","05:55","07:27","12:40","15:17","17:15","18:45"],
+["2026-12-09","05:55","07:28","12:40","15:17","17:15","18:45"],
+["2026-12-10","05:56","07:29","12:40","15:17","17:14","18:44"],
+["2026-12-11","05:56","07:30","12:40","15:17","17:14","18:44"],
+["2026-12-12","05:57","07:31","12:40","15:17","17:15","18:45"],
+["2026-12-13","05:57","07:31","12:40","15:18","17:15","18:45"],
+["2026-12-14","05:58","07:32","12:40","15:18","17:15","18:45"],
+["2026-12-15","05:58","07:33","12:40","15:18","17:15","18:45"],
+["2026-12-16","05:59","07:34","12:40","15:18","17:15","18:45"],
+["2026-12-17","05:59","07:34","12:40","15:18","17:15","18:45"],
+["2026-12-18","06:00","07:35","12:40","15:18","17:15","18:45"],
+["2026-12-19","06:00","07:35","12:40","15:18","17:16","18:46"],
+["2026-12-20","06:01","07:36","12:40","15:18","17:16","18:46"],
+["2026-12-21","06:01","07:37","12:40","15:18","17:16","18:46"],
+["2026-12-22","06:02","07:37","12:40","15:19","17:17","18:47"],
+["2026-12-23","06:02","07:38","12:40","15:19","17:17","18:47"],
+["2026-12-24","06:03","07:38","12:40","15:19","17:17","18:47"],
+["2026-12-25","06:03","07:38","12:40","15:20","17:18","18:48"],
+["2026-12-26","06:04","07:39","12:40","15:20","17:18","18:48"],
+["2026-12-27","06:04","07:39","12:40","15:21","17:19","18:49"],
+["2026-12-28","06:05","07:39","12:40","15:21","17:19","18:49"],
+["2026-12-29","06:05","07:40","12:40","15:22","17:20","18:50"],
+["2026-12-30","06:06","07:40","12:40","15:23","17:20","18:50"],
+["2026-12-31","06:06","07:40","12:40","15:24","17:21","18:51"]
+].map(r=>({date:r[0],fajr:r[1],sunrise:r[2],dhuhr:r[3],asr:r[4],maghrib:r[5],isha:r[6]}));
+const names=[["fajr","Бомдод"],["dhuhr","Пешин"],["asr","Аср"],["maghrib","Шом"],["isha","Хуфтан"]];
+const toMinutes=t=>{const m=/^(\d{2}):(\d{2})$/.exec(t||"");return m?Number(m[1])*60+Number(m[2]):NaN;};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+function parseOfficial(html){
+ const doc=new DOMParser().parseFromString(html,"text/html");const parsed=[];
+ doc.querySelectorAll("tr").forEach(tr=>{
+  const cells=[...tr.querySelectorAll("th,td")].map(td=>td.textContent.trim().replace(/\s+/g," "));
+  const date=cells.find(x=>/^\d{2}\.\d{2}\.\d{4}$/.test(x));if(!date)return;
+  const idx=cells.indexOf(date),dateISO=date.slice(6)+"-"+date.slice(3,5)+"-"+date.slice(0,2);
+  const getStart=i=>{const m=(cells[idx+i]||"").match(/\b(\d{2}:\d{2})\b/);return m?m[1]:null;};
+  const item={date:dateISO,fajr:getStart(2),sunrise:(cells[idx+2]||"").match(/\d{2}:\d{2}\s*-\s*(\d{2}:\d{2})/)?.[1],dhuhr:getStart(3),asr:getStart(4),maghrib:getStart(6),isha:getStart(7)};
+  if([item.fajr,item.dhuhr,item.asr,item.maghrib,item.isha].every(x=>x&&Number.isFinite(toMinutes(x))))parsed.push(item);
+ });
+ if(parsed.length<20)throw new Error("Ҷадвали расмӣ пурра хонда нашуд.");
+ return parsed;
+}
+async function getRows(){
+ try{
+  const res=await fetch(SOURCE,{cache:"no-store",headers:{Accept:"text/html"}});
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  const parsed=parseOfficial(await res.text());
+  try{localStorage.setItem("rqOfficialPrayerRows",JSON.stringify(parsed));localStorage.setItem("rqOfficialPrayerFetched",new Date().toISOString());}catch(_){}
+  return {data:parsed,source:"live"};
+ }catch(e){
+  try{const cached=JSON.parse(localStorage.getItem("rqOfficialPrayerRows")||"[]");if(Array.isArray(cached)&&cached.length>=20)return {data:cached,source:"cached"};}catch(_){}
+  return {data:rows,source:"december"};
+ }
+}
+function fmtDate(d){return new Intl.DateTimeFormat("tg-TJ",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(d);}
+function clock(){
+ const now=new Date();const el=document.getElementById("localClock");if(el)el.textContent=new Intl.DateTimeFormat("tg-TJ",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,timeZone:"Asia/Dushanbe"}).format(now);
+ const date=document.getElementById("localDate");if(date)date.textContent=fmtDate(now);
+}
+function renderPrayer(){
+ const main=document.getElementById("main");if(!main)return;
+ main.innerHTML='<article class="content-panel prayer-page"><div class="eyebrow">ДУШАНБЕ · UTC+5</div><h1>Вақтҳои панҷвақтаи намоз</h1><div class="prayer-clock"><div><small>Соати маҳаллӣ</small><strong id="localClock">--:--:--</strong><span id="localDate"></span></div><div class="hijri-note">Ҷадвали расмии Шӯрои уламои Тоҷикистон</div></div><div id="prayerStatus" class="notice">Ҷадвал санҷида мешавад…</div><div id="prayerToday"></div><h2>Ҷадвали рӯзҳои моҳ</h2><div class="table-wrap"><table class="forms-table prayer-table"><thead><tr><th>Сана</th><th>Бомдод</th><th>Пешин</th><th>Аср</th><th>Шом</th><th>Хуфтан</th></tr></thead><tbody id="prayerRows"></tbody></table></div><button class="bookmark" id="refreshPrayer">Навсозӣ аз сомонаи расмӣ</button><p class="source-credit">Манбаи асосӣ: <a href="'+SOURCE+'" target="_blank" rel="noopener">Маркази исломии Ҷумҳурии Тоҷикистон — ҷадвали вақти намоз дар Душанбе</a>. Дар ҷадвали расмӣ оғози вақтҳо аз сутуни якуми фосилаи ҳар намоз гирифта мешавад. Вақти ҷамоат метавонад аз вақти оғоз фарқ кунад.</p><p class="notice">Агар интернет дастрас набошад, ҷадвали захиравии декабри 2026 нишон дода мешавад. Барои моҳҳои дигар танҳо ҷадвали навшудаи расмӣ истифода мешавад; вақти тахминӣ сохта намешавад.</p></article>';
+ clock();if(window.__rqClock)clearInterval(window.__rqClock);window.__rqClock=setInterval(clock,1000);
+ getRows().then(({data,source})=>{
+  const date=today(),row=data.find(x=>x.date===date);
+  const status=document.getElementById("prayerStatus");if(!status)return;
+  status.textContent=source==="live"?"Ҷадвали зинда аз сомонаи расмӣ гирифта шуд.":source==="cached"?"Ин ҷадвали расмии қаблан боршуда аст.":"Ҷадвали захиравии расмӣ барои декабри 2026.";
+  const tbody=document.getElementById("prayerRows");tbody.innerHTML="";
+  data.forEach(r=>{const tr=document.createElement("tr");const vals=[r.date,...names.map(n=>r[n[0]])];vals.forEach((v,i)=>{const td=document.createElement("td");td.textContent=i===0?v.slice(8,10)+"."+v.slice(5,7):v;tr.appendChild(td);});if(r.date===date)tr.className="today-prayer-row";tbody.appendChild(tr);});
+  const todayBox=document.getElementById("prayerToday");
+  if(!row){todayBox.innerHTML='<div class="notice">Барои санаи имрӯза ҷадвали расмӣ ҳоло дастрас нест. Аз сомонаи Маркази исломӣ санҷед.</div>';return;}
+  const now=new Date();const nowMin=now.getHours()*60+now.getMinutes();
+  const next=names.map(n=>({key:n[0],name:n[1],time:row[n[0]],min:toMinutes(row[n[0]])})).find(x=>x.min>nowMin);
+  const cards=names.map(n=>'<div class="prayer-time-card"><span>'+n[1]+'</span><b>'+row[n[0]]+'</b></div>').join("");
+  let nextText=next?("Намози навбатӣ: "+next.name+" · "+next.time):"Намози навбатӣ: Бомдод — ҷадвали рӯзи ояндаро аз манбаи расмӣ санҷед.";
+  todayBox.innerHTML='<div class="prayer-date">'+fmtDate(now)+'</div><div class="prayer-time-grid">'+cards+'</div><div class="next-prayer">'+nextText+'</div><div class="source-credit">Тулӯи офтоб: '+(row.sunrise||"дар ҷадвали дастрас нест")+'</div>';
+ }).catch(()=>{const s=document.getElementById("prayerStatus");if(s)s.textContent="Маълумоти ҷадвал ҳоло бор нашуд. Манбаи расмиро кушоед.";});
+}
+function qiblaBearing(lat,lon){const p=Math.PI/180,la1=lat*p,la2=21.4225*p,dl=(39.8262-lon)*p;const y=Math.sin(dl),x=Math.cos(la1)*Math.tan(la2)-Math.sin(la1)*Math.cos(dl);return (Math.atan2(y,x)/p+360)%360;}
+function renderQibla(){
+ const main=document.getElementById("main");if(!main)return;const bearing=qiblaBearing(38.5598,68.7870);
+ main.innerHTML='<article class="content-panel qibla-page"><div class="eyebrow">ҚИБЛА · ДУШАНБЕ</div><h1>Самти қибла</h1><p>Самти Каъба аз Душанбе тақрибан '+Math.round(bearing)+'° аз шимоли ҳақиқӣ аст.</p><div class="qibla-compass"><div class="compass-n">Ш</div><div class="compass-e">ШВ</div><div class="compass-s">Ҷ</div><div class="compass-w">Ғ</div><div class="compass-dial"><div id="qiblaArrow" class="qibla-arrow" style="transform:rotate('+bearing+'deg)"><span>▲</span></div><div class="kaaba-dot">کعبة</div></div></div><p id="compassStatus" class="notice">Барои истифодаи қутбнамо телефонро ҳамвор нигоҳ доред ва калибр кунед. Агар сенсор дастрас набошад, аз кунҷи '+Math.round(bearing)+'° истифода баред.</p><button id="enableCompass" class="primary">Фаъол кардани қутбнамо</button><p class="source-credit">Самт аз координатаҳои марказии Душанбе ва Каъба ҳисоб шудааст. Барои муайян кардани самти дақиқ, компаси телефонро дар муҳити бе металл ва магнит санҷед.</p></article>';
+ const button=document.getElementById("enableCompass");button.addEventListener("click",async()=>{
+  const status=document.getElementById("compassStatus");
+  try{
+   if(typeof DeviceOrientationEvent==="undefined")throw new Error("Сенсори самт дар ин дастгоҳ дастрас нест.");
+   if(typeof DeviceOrientationEvent.requestPermission==="function"){const permission=await DeviceOrientationEvent.requestPermission();if(permission!=="granted")throw new Error("Иҷозати сенсори самт дода нашуд.");}
+   const handler=e=>{let heading=typeof e.webkitCompassHeading==="number"?e.webkitCompassHeading:(typeof e.alpha==="number"?360-e.alpha:null);if(heading===null)return;const arrow=document.getElementById("qiblaArrow");if(arrow)arrow.style.transform="rotate("+(bearing-heading)+"deg)";if(status)status.textContent="Қутбнамо фаъол аст. Телефонро оҳиста гардонед ва самти тирро ба Каъба рост кунед.";};
+   window.addEventListener("deviceorientation",handler);status.textContent="Сенсори самт фаъол карда шуд.";
+  }catch(err){status.textContent=err.message||"Сенсор дастрас нест.";}
+ });
+}
+const originalRender=render;
+render=function(key){
+ if(key==="prayer"){renderPrayer();document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page==="prayer"));document.getElementById("sidebar")?.classList.remove("open");}
+ else if(key==="qibla"){renderQibla();document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page==="qibla"));document.getElementById("sidebar")?.classList.remove("open");}
+ else if(key==="more"){document.getElementById("main").innerHTML='<article class="content-panel"><div class="eyebrow">ИМКОНИЯТҲО</div><h1>Бахшҳои иловагӣ</h1><div class="more-grid"><button class="lesson-card" data-page="qibla">Самти қибла</button><button class="lesson-card" data-page="tasbih">Тасбеҳ</button><button class="lesson-card" data-page="daily">Ояти рӯз</button><button class="lesson-card" data-page="adhkar">Дуо ва зикр</button><button class="lesson-card" data-page="progress">Пешрафти омӯзиш</button><button class="lesson-card" data-page="changes">Навгониҳои барнома</button><button class="lesson-card" data-page="about">Дар бораи барнома</button></div></article>';document.getElementById("sidebar")?.classList.remove("open");}
+ else if(key==="changes"){document.getElementById("main").innerHTML='<article class="content-panel"><div class="eyebrow">ТАЪРИХИ НАВСОЗӢ</div><h1>Навгониҳо ва ислоҳи хатогиҳо</h1><h2>Нусхаи васеъшуда</h2><ul><li>Логотипи нави Қуръон ва Каъба.</li><li>Матни 114 сура ва 6 236 оят.</li><li>Тарҷумаи тоҷикӣ аз QuranEnc бо манбаъ.</li><li>Қироати аудиоии сураҳо.</li><li>Ояти рӯз, ҷустуҷӯи оят ва тасбеҳи электронӣ.</li><li>Дуо ва зикрҳо аз маҷмӯаи Ҳиснул-муслим тавассути OpenDua.</li><li>Соати маҳаллӣ ва ҷадвали панҷвақтаи намоз аз Маркази исломии Тоҷикистон.</li><li>Самти қибла ва қутбнамои сенсорӣ.</li><li>Навсозии захираи офлайн ва санҷиши автоматии маълумот.</li></ul><p class="notice">Ҳар навсозӣ пеш аз нашр санҷиши техникӣ ва санҷиши манбаи мазмуни динӣ талаб мекунад.</p></article>';document.getElementById("sidebar")?.classList.remove("open");}
+ else originalRender(key);
+ const active=key==="surahs"?"quran":key==="prayer"?"prayer":key==="home"?"home":["more","qibla","changes","tasbih","daily","adhkar","progress","about"].includes(key)?"more":key;
+ document.querySelectorAll(".bottom-tab").forEach(b=>b.classList.toggle("active",b.dataset.page===active));
+};
+const nav=document.getElementById("nav");
+if(nav&&!nav.querySelector('[data-page="qibla"]')){const b=document.createElement("button");b.className="nav-link";b.dataset.page="qibla";b.innerHTML="⌖ <span>Самти қибла</span>";nav.appendChild(b);}
+if(nav&&!nav.querySelector('[data-page="changes"]')){const b=document.createElement("button");b.className="nav-link";b.dataset.page="changes";b.innerHTML="↻ <span>Навгониҳо</span>";nav.appendChild(b);}
+const bottom=document.createElement("nav");bottom.className="bottom-nav";bottom.setAttribute("aria-label","Менюи асосӣ");
+[["home","⌂","Асосӣ"],["surahs","۞","Қуръон"],["prayer","☪","Намоз"],["duas","♡","Дуо"],["more","•••","Бештар"]].forEach(([page,icon,label])=>{const b=document.createElement("button");b.className="bottom-tab";b.dataset.page=page;b.innerHTML='<span class="bottom-icon">'+icon+'</span><small>'+label+'</small>';bottom.appendChild(b);});
+document.body.appendChild(bottom);
+document.addEventListener("click",e=>{const tab=e.target.closest(".bottom-tab");if(tab)render(tab.dataset.page);const refresh=e.target.closest("#refreshPrayer");if(refresh){const status=document.getElementById("prayerStatus");if(status)status.textContent="Ҷадвали расмӣ аз нав гирифта мешавад…";render("prayer");}});
+clock();setInterval(clock,1000);
+})();
