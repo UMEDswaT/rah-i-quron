@@ -16,3 +16,75 @@ function render(key){main.innerHTML=pages[key]||pages.home;document.querySelecto
 document.addEventListener("click",e=>{let g=e.target.closest("[data-go]");if(g)render(g.dataset.go);let n=e.target.closest("[data-page]");if(n)render(n.dataset.page)});
 document.getElementById("menuToggle").addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+
+
+// Қисми иловагӣ: шаклҳои пайвасти ҳарфҳо, машқҳо ва нишонагузорӣ.
+const letterForms=[
+["ا","алиф","ا","ـا","ـا","ا","Аз тарафи чап ба ҳарфи баъдӣ намепайвандад."],
+["ب","бо","بـ","ـبـ","ـب","ب"],
+["ت","то","تـ","ـتـ","ـت","ت"],
+["ث","со","ثـ","ـثـ","ـث","ث"],
+["ج","ҷим","جـ","ـجـ","ـج","ج"],
+["ح","ҳо","حـ","ـحـ","ـح","ح"],
+["خ","хо","خـ","ـخـ","ـخ","خ"],
+["د","дол","د","ـد","ـد","د","Ба ҳарфи баъдӣ аз тарафи чап намепайвандад."],
+["ذ","зол","ذ","ـذ","ـذ","ذ","Ба ҳарфи баъдӣ аз тарафи чап намепайвандад."],
+["ر","ро","ر","ـر","ـر","ر","Ба ҳарфи баъдӣ аз тарафи чап намепайвандад."],
+["ز","зо","ز","ـز","ـز","ز","Ба ҳарфи баъдӣ аз тарафи чап намепайвандад."],
+["س","син","سـ","ـسـ","ـس","س"],
+["ش","шин","شـ","ـشـ","ـش","ش"],
+["ص","сод","صـ","ـصـ","ـص","ص"],
+["ض","зод","ضـ","ـضـ","ـض","ض"],
+["ط","то","طـ","ـطـ","ـط","ط"],
+["ظ","зо","ظـ","ـظـ","ـظ","ظ"],
+["ع","айн","عـ","ـعـ","ـع","ع"],
+["غ","ғайн","غـ","ـغـ","ـغ","غ"],
+["ف","фо","فـ","ـفـ","ـف","ف"],
+["ق","қоф","قـ","ـقـ","ـق","ق"],
+["ك","коф","كـ","ـكـ","ـك","ك"],
+["ل","лом","لـ","ـلـ","ـل","ل"],
+["م","мим","مـ","ـمـ","ـم","م"],
+["ن","нун","نـ","ـنـ","ـن","ن"],
+["ه","ҳо","هـ","ـهـ","ـه","ه"],
+["و","вов","و","ـو","ـو","و","Ба ҳарфи баъдӣ аз тарафи чап намепайвандад."],
+["ي","йо","يـ","ـيـ","ـي","ي"]
+];
+function addBookmarkButton(key){
+ const panel=document.querySelector(".content-panel"); if(!panel||panel.querySelector("[data-bookmark]"))return;
+ const b=document.createElement("button");b.className="bookmark";b.dataset.bookmark=key;b.textContent="☆ Нигоҳ доштани ин дарс";
+ panel.insertBefore(b,panel.firstChild.nextSibling);
+}
+function addLetterLesson(){
+ const grid=document.getElementById("lettersGrid"); if(!grid)return;
+ grid.innerHTML=letterForms.map(x=>'<div class="letter"><strong>'+x[0]+'</strong><small>'+x[1]+'</small></div>').join("");
+ if(!document.getElementById("letterFormsTable")){
+  const section=document.createElement("section");section.id="letterFormsTable";
+  section.innerHTML='<h2>Шаклҳои пайвасти ҳарфҳо</h2><p>Бисёр ҳарфҳо вобаста ба ҷойгоҳ дар калима шакл мегиранд. Ҳарфҳои алиф, дол, зол, ро, зо ва вов ба ҳарфи баъдӣ намепайванданд.</p><div class="table-wrap"><table class="forms-table"><thead><tr><th>Ҳарф</th><th>Аввал</th><th>Миёна</th><th>Охир</th><th>Ҷудо</th></tr></thead><tbody>'+letterForms.map(x=>'<tr><td>'+x[1]+'</td><td class="ar">'+x[2]+'</td><td class="ar">'+x[3]+'</td><td class="ar">'+x[4]+'</td><td class="ar">'+x[5]+'</td></tr>').join("")+'</tbody></table></div><div class="notice">Намуди пайвастшавӣ дар хатти арабӣ аз ҷойгоҳи ҳарф вобаста аст. Ин ҷадвал барои шиносоӣ мебошад; хондани калимаҳои пайвастаро бо устод машқ кунед.</div>';
+  grid.parentElement.appendChild(section);
+ }
+ if(!document.getElementById("letterQuiz")){
+  const q=document.createElement("section");q.id="letterQuiz";q.className="quiz";q.innerHTML='<h2>Санҷиши дарс</h2><p>Кадом ҳарф «бо» ном дорад?</p><button data-answer="wrong">ت</button><button data-answer="correct">ب</button><button data-answer="wrong">ث</button><p id="quizFeedback" aria-live="polite"></p>';
+  document.getElementById("letterFormsTable").after(q);
+ }
+}
+function addHarakatPractice(){
+ const panel=document.querySelector(".content-panel");if(!panel||document.getElementById("harakatExtra"))return;
+ const extra=document.createElement("section");extra.id="harakatExtra";
+ extra.innerHTML='<h2>Танвин</h2><p>Танвин нишонаи садои «н»-и кӯтоҳ дар охири исм мебошад. Се шакли он чунинанд:</p><p class="arabic-line">بً  بٍ  بٌ</p><ul><li>Фатҳатайн: ـً</li><li>Касратайн: ـٍ</li><li>Замматайн: ـٌ</li></ul><h2>Машқи фарқ кардани ҳаракатҳо</h2><p class="arabic-line">بَ  بِ  بُ  بْ  بّ</p><p>Бо диққат фарқ кунед: ҳаракати кӯтоҳ, сукун ва ташдид як чиз нестанд.</p><div class="quiz"><p>Кадом нишона сукун аст?</p><button data-harakat="wrong">َ</button><button data-harakat="correct">ْ</button><button data-harakat="wrong">ّ</button><p id="harakatFeedback" aria-live="polite"></p></div>';
+ panel.appendChild(extra);
+}
+function enhanceCurrentPage(key){
+ if(["start","letters","harakat","tajwid","prayer","duas","surahs"].includes(key))addBookmarkButton(key);
+ if(key==="letters")addLetterLesson();
+ if(key==="harakat")addHarakatPractice();
+}
+document.addEventListener("click",e=>{
+ const nav=e.target.closest("[data-page]"); if(nav)enhanceCurrentPage(nav.dataset.page);
+ const go=e.target.closest("[data-go]"); if(go)enhanceCurrentPage(go.dataset.go);
+ const bm=e.target.closest("[data-bookmark]");
+ if(bm){const key=bm.dataset.bookmark;const saved=JSON.parse(localStorage.getItem("rqSaved")||"[]");if(!saved.includes(key))saved.push(key);localStorage.setItem("rqSaved",JSON.stringify(saved));bm.textContent="✓ Дарс нигоҳ дошта шуд";}
+ const ans=e.target.closest("[data-answer]");
+ if(ans){const out=document.getElementById("quizFeedback");if(out)out.textContent=ans.dataset.answer==="correct"?"Дуруст. Ҳарфи «бо» — ب аст.":"Ин ҷавоб дуруст нест. Боз кӯшиш кунед.";}
+ const har=e.target.closest("[data-harakat]");
+ if(har){const out=document.getElementById("harakatFeedback");if(out)out.textContent=har.dataset.harakat==="correct"?"Дуруст. Сукун — ْ аст.":"Ин аломати дигар аст. Боз кӯшиш кунед.";}
+});
