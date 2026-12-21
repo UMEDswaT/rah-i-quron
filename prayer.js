@@ -67,7 +67,7 @@ async function getRows(){
 function fmtDate(d){return new Intl.DateTimeFormat("tg-TJ",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(d);}
 function clock(){
  const now=new Date();const el=document.getElementById("localClock");if(el)el.textContent=new Intl.DateTimeFormat("tg-TJ",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,timeZone:"Asia/Dushanbe"}).format(now);
- const date=document.getElementById("localDate");if(date)date.textContent=fmtDate(now);
+ const header=document.getElementById("topClock");if(header)header.textContent=new Intl.DateTimeFormat("tg-TJ",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Dushanbe"}).format(now);const date=document.getElementById("localDate");if(date)date.textContent=fmtDate(now);
 }
 function renderPrayer(){
  const main=document.getElementById("main");if(!main)return;
@@ -110,14 +110,14 @@ render=function(key){
  else if(key==="changes"){document.getElementById("main").innerHTML='<article class="content-panel"><div class="eyebrow">ТАЪРИХИ НАВСОЗӢ</div><h1>Навгониҳо ва ислоҳи хатогиҳо</h1><h2>Нусхаи васеъшуда</h2><ul><li>Логотипи нави Қуръон ва Каъба.</li><li>Матни 114 сура ва 6 236 оят.</li><li>Тарҷумаи тоҷикӣ аз QuranEnc бо манбаъ.</li><li>Қироати аудиоии сураҳо.</li><li>Ояти рӯз, ҷустуҷӯи оят ва тасбеҳи электронӣ.</li><li>Дуо ва зикрҳо аз маҷмӯаи Ҳиснул-муслим тавассути OpenDua.</li><li>Соати маҳаллӣ ва ҷадвали панҷвақтаи намоз аз Маркази исломии Тоҷикистон.</li><li>Самти қибла ва қутбнамои сенсорӣ.</li><li>Навсозии захираи офлайн ва санҷиши автоматии маълумот.</li></ul><p class="notice">Ҳар навсозӣ пеш аз нашр санҷиши техникӣ ва санҷиши манбаи мазмуни динӣ талаб мекунад.</p></article>';document.getElementById("sidebar")?.classList.remove("open");}
  else originalRender(key);
  const active=key==="surahs"?"quran":key==="prayer"?"prayer":key==="home"?"home":["more","qibla","changes","tasbih","daily","adhkar","progress","about"].includes(key)?"more":key;
- document.querySelectorAll(".bottom-tab").forEach(b=>b.classList.toggle("active",b.dataset.page===active));
+ document.querySelectorAll(".bottom-tab").forEach(b=>b.classList.toggle("active",b.dataset.bottomPage===active));
 };
 const nav=document.getElementById("nav");
 if(nav&&!nav.querySelector('[data-page="qibla"]')){const b=document.createElement("button");b.className="nav-link";b.dataset.page="qibla";b.innerHTML="⌖ <span>Самти қибла</span>";nav.appendChild(b);}
 if(nav&&!nav.querySelector('[data-page="changes"]')){const b=document.createElement("button");b.className="nav-link";b.dataset.page="changes";b.innerHTML="↻ <span>Навгониҳо</span>";nav.appendChild(b);}
 const bottom=document.createElement("nav");bottom.className="bottom-nav";bottom.setAttribute("aria-label","Менюи асосӣ");
-[["home","⌂","Асосӣ"],["surahs","۞","Қуръон"],["prayer","☪","Намоз"],["duas","♡","Дуо"],["more","•••","Бештар"]].forEach(([page,icon,label])=>{const b=document.createElement("button");b.className="bottom-tab";b.dataset.page=page;b.innerHTML='<span class="bottom-icon">'+icon+'</span><small>'+label+'</small>';bottom.appendChild(b);});
+[["home","⌂","Асосӣ"],["surahs","۞","Қуръон"],["prayer","☪","Намоз"],["adhkar","♡","Дуо"],["more","•••","Бештар"]].forEach(([page,icon,label])=>{const b=document.createElement("button");b.className="bottom-tab";b.dataset.bottomPage=page;b.innerHTML='<span class="bottom-icon">'+icon+'</span><small>'+label+'</small>';bottom.appendChild(b);});
 document.body.appendChild(bottom);
-document.addEventListener("click",e=>{const tab=e.target.closest(".bottom-tab");if(tab)render(tab.dataset.page);const refresh=e.target.closest("#refreshPrayer");if(refresh){const status=document.getElementById("prayerStatus");if(status)status.textContent="Ҷадвали расмӣ аз нав гирифта мешавад…";render("prayer");}});
+document.addEventListener("click",e=>{const tab=e.target.closest(".bottom-tab");if(tab)render(tab.dataset.bottomPage);const refresh=e.target.closest("#refreshPrayer");if(refresh){const status=document.getElementById("prayerStatus");if(status)status.textContent="Ҷадвали расмӣ аз нав гирифта мешавад…";render("prayer");}});
 clock();setInterval(clock,1000);
 })();
