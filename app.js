@@ -105,6 +105,7 @@ function drawHomeProgress(){
 function drawProgress(){
  const done=getCompleted();const total=Object.keys(lessonNames).length;const pct=Math.round(done.length/total*100);
  const summary=document.getElementById("progressSummary");
+ if(!summary)return;
  summary.innerHTML='<p><strong>'+done.length+' / '+total+'</strong> бахш анҷом ёфтааст ('+pct+'%)</p><div class="progress-track"><span style="width:'+pct+'%"></span></div>';
  document.getElementById("progressLessons").innerHTML=Object.entries(lessonNames).map(([k,n])=>'<div class="progress-row"><span>'+n+'</span><span>'+(done.includes(k)?"✓ Анҷом ёфт":"Дар пеш")+'</span><button data-open-lesson="'+k+'">Кушодан</button></div>').join("");
 }
