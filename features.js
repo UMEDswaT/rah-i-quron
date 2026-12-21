@@ -23,6 +23,20 @@ function renderFeature(key){
  document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===key));
  document.getElementById("sidebar")?.classList.remove("open");
 }
+
+const baseOpenSurah=openSurah;
+openSurah=function(id){
+ baseOpenSurah(id);
+ const detail=document.getElementById("surahContent");
+ if(!detail||detail.querySelector("[data-surah-audio]"))return;
+ const player=document.createElement("section");player.className="audio-panel";player.dataset.surahAudio="true";
+ const h=document.createElement("h3");h.textContent="Қироати сура";
+ const p=document.createElement("p");p.className="source-credit";p.textContent="Қироати шайх Мишорӣ Рошид Ал-Афосӣ · пахши онлайн.";
+ const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.style.width="100%";
+ audio.src="https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/"+Number(id)+".mp3";
+ player.append(h,p,audio);const verses=detail.querySelector(".quran-verses");if(verses)verses.before(player);else detail.appendChild(player);
+};
+
 const previousRender=window.render;
 if(typeof previousRender==="function"){
  window.render=function(key){if(["daily","adhkar","tasbih","qsearch"].includes(key))renderFeature(key);else previousRender(key);};
@@ -33,7 +47,7 @@ function searchQuran(value){
  const term=value.trim();const out=document.getElementById("quranSearchResults"),count=document.getElementById("quranSearchCount");if(!out||!count)return;
  out.replaceChildren();if(!term){count.textContent="Калимаи арабиро ҷустуҷӯ кунед.";return;}
  let found=0;for(const s of quran()){for(let i=0;i<s.ayahs.length;i++){if(s.ayahs[i].includes(term)){found++;if(found<=100){const b=document.createElement("button");b.className="surah-card";b.innerHTML="<strong>"+esc(s.tg)+" · ояти "+(i+1)+"</strong><span class='surah-card-arabic' dir='rtl'>"+esc(s.ayahs[i])+"</span>";b.addEventListener("click",()=>{render("surahs");openSurah(s.id);});out.appendChild(b);}}}}
- count.textContent="Ёфт шуд: "+found+" оят"+(found>100+" · 100 натиҷаи аввал нишон дода шуд":"");
+ count.textContent="Ёфт шуд: "+found+" оят"+(found>100?" · 100 натиҷаи аввал нишон дода шуд":"");
 }
 function getCount(){try{return Math.max(0,Number(localStorage.getItem("rqTasbih")||0)||0)}catch(_){return 0}}
 function setCount(n){try{localStorage.setItem("rqTasbih",String(Math.max(0,n)))}catch(_){}const el=document.getElementById("tasbihCount");if(el)el.textContent=String(Math.max(0,n));}
