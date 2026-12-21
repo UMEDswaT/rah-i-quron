@@ -31,6 +31,7 @@ jobs:
         run: |
           node --check app.js
           node --check features.js
+          node --check prayer.js
           node -e "global.window={}; require('./surahs-data.js'); const s=window.QURAN_SHORT_SURAHS; const n=s.reduce((a,x)=>a+x.ayahs.length,0); if(s.length!==114 || n!==6236 || s.some((x,i)=>x.id!==i+1 || x.ayahs.some(v=>!v.trim()))) throw new Error('Quran data validation failed'); console.log('Validated 114 surahs and 6236 non-empty ayahs');"
 
       - name: Install Capacitor
