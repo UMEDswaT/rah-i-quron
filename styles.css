@@ -18,3 +18,9 @@
 .ayah-number{flex:0 0 28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#e6f0e9;color:#075b46;font-size:.8rem}
 .quran-arabic{flex:1;margin:0;font-family:"Amiri","Noto Naskh Arabic",serif;font-size:1.65rem;line-height:2.15;text-align:right;color:#182b25}
 .source-credit{font-size:.85rem;color:#68766f;margin-top:20px}.surah-card:focus-visible,.surah-card:hover{outline:2px solid #b99a50;outline-offset:2px}
+
+/* Нишонагузории мутолиаи сураҳо */
+.surah-status{display:block;color:var(--green);font-size:12px;margin-top:7px}
+.surah-controls{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.surah-controls .bookmark{margin:0}
+#surahReadingProgress{margin-top:22px}
