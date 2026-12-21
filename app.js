@@ -281,6 +281,6 @@ document.addEventListener("input",e=>{if(e.target.id==="surahSearch")drawSurahLi
   const save=event.target.closest("[data-save-surah]");
   if(save){const id=save.dataset.saveSurah;toggleId(savedKey,id);openSurah(id);}
   const saved=event.target.closest("[data-saved-surah-open]");
-  if(saved)openSurah(saved.dataset.savedSurahOpen);
+  if(saved){const id=saved.dataset.savedSurahOpen;render("surahs");openSurah(id);}
  });
 })();
