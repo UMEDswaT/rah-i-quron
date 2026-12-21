@@ -88,3 +88,41 @@ document.addEventListener("click",e=>{
  const har=e.target.closest("[data-harakat]");
  if(har){const out=document.getElementById("harakatFeedback");if(out)out.textContent=har.dataset.harakat==="correct"?"Дуруст. Сукун — ْ аст.":"Ин аломати дигар аст. Боз кӯшиш кунед.";}
 });
+
+
+// Пайгирии пешрафти омӯзиш — маълумот танҳо дар ҳамин дастгоҳ нигоҳ дошта мешавад.
+const lessonNames={start:"Оғози омӯзиш",letters:"Ҳарфҳои арабӣ",harakat:"Ҳаракатҳо ва аломатҳо",tajwid:"Таҷвид ва махраҷ",prayer:"Таҳорат ва намоз",duas:"Дуоҳои рӯзмарра",surahs:"Сураҳои Қуръон"};
+function getCompleted(){try{return JSON.parse(localStorage.getItem("rqCompleted")||"[]")}catch(_){return []}}
+function setCompleted(items){localStorage.setItem("rqCompleted",JSON.stringify([...new Set(items)]))}
+pages.progress='<article class="content-panel"><span class="eyebrow">ПЕШРАФТИ ШАХСӢ</span><h1>Пешрафти омӯзиш</h1><div id="progressSummary"></div><div id="progressLessons"></div><p class="notice">Пешрафт дар ҳамин браузер ва дастгоҳ нигоҳ дошта мешавад. Бо пок кардани маълумоти браузер он метавонад аз байн равад.</p></article>';
+const renderBase=render;
+render=function(key){renderBase(key);if(key==="progress")drawProgress();if(key==="home")drawHomeProgress();};
+function drawHomeProgress(){
+ const hero=document.querySelector("#main .hero");if(!hero||document.getElementById("homeProgress"))return;
+ const done=getCompleted();const el=document.createElement("section");el.id="homeProgress";el.className="progress-strip";
+ el.innerHTML='<b>Пешрафти шумо</b><span>'+done.length+' аз '+Object.keys(lessonNames).length+' бахш анҷом ёфтааст</span><button class="text-button" data-go="progress">Дидани пешрафт →</button>';hero.after(el);
+}
+function drawProgress(){
+ const done=getCompleted();const total=Object.keys(lessonNames).length;const pct=Math.round(done.length/total*100);
+ const summary=document.getElementById("progressSummary");
+ summary.innerHTML='<p><strong>'+done.length+' / '+total+'</strong> бахш анҷом ёфтааст ('+pct+'%)</p><div class="progress-track"><span style="width:'+pct+'%"></span></div>';
+ document.getElementById("progressLessons").innerHTML=Object.entries(lessonNames).map(([k,n])=>'<div class="progress-row"><span>'+n+'</span><span>'+(done.includes(k)?"✓ Анҷом ёфт":"Дар пеш")+'</span><button data-open-lesson="'+k+'">Кушодан</button></div>').join("");
+}
+function addCompletionControl(key){
+ const panel=document.querySelector(".content-panel");if(!panel||!lessonNames[key]||panel.querySelector("[data-complete]"))return;
+ const done=getCompleted();const b=document.createElement("button");b.className="bookmark";b.dataset.complete=key;b.textContent=done.includes(key)?"✓ Ин бахш анҷом ёфтааст":"□ Бахшро анҷомёфта қайд кардан";
+ panel.appendChild(b);
+}
+document.addEventListener("click",e=>{
+ const complete=e.target.closest("[data-complete]");
+ if(complete){const key=complete.dataset.complete;const done=getCompleted();setCompleted(done.includes(key)?done.filter(x=>x!==key):[...done,key]);addCompletionRefresh(key);}
+ const open=e.target.closest("[data-open-lesson]");
+ if(open){render(open.dataset.openLesson);enhanceCurrentPage(open.dataset.openLesson);addCompletionControl(open.dataset.openLesson);}
+});
+function addCompletionRefresh(key){
+ const b=document.querySelector('[data-complete="'+key+'"]');if(b){const done=getCompleted();b.textContent=done.includes(key)?"✓ Ин бахш анҷом ёфтааст":"□ Бахшро анҷомёфта қайд кардан";}
+ drawProgress();drawHomeProgress();
+}
+const enhanceBase=enhanceCurrentPage;
+enhanceCurrentPage=function(key){enhanceBase(key);addCompletionControl(key);};
+drawHomeProgress();
