@@ -10,7 +10,7 @@ harakat:'<article class="content-panel"><span class="eyebrow">ҚАДАМИ 02</s
 tajwid:'<article class="content-panel"><span class="eyebrow">ҚАДАМИ 03</span><h1>Таҷвид ва махраҷи ҳарфҳо</h1><p>Таҷвид — қироати Қуръон бо риояи қоидаҳои талаффуз ва хусусиятҳои ҳарфҳо мебошад.</p><h2>Махраҷ чист?</h2><p>Махраҷ ҷойи баромадани овоз аст. Махраҷҳои умумӣ панҷ гурӯҳ доранд: фазои даҳон ва гулӯ, гулӯ, забон, лабҳо ва бинӣ.</p><h2>Қоидаҳое, ки тадриҷан меомӯзем</h2><ul><li>Изҳор, идғом, иқлоб ва ихфо</li><li>Мадд ва миқдори кашиш</li><li>Ғунна ва ташдид</li><li>Қалқала ва таваққуф</li></ul><div class="notice">Ин саҳифа нақшаи дарс аст. Барои талаффузи дуруст қироатро бо устод машқ кунед.</div></article>',
 prayer:'<article class="content-panel"><span class="eyebrow">ИБОДАТ</span><h1>Таҳорат ва намоз</h1><p>Ин бахш мувофиқи мазҳаби ҳанафӣ тартиб дода мешавад. Матнҳои фиқҳӣ бояд бо манбаи боэътимод ва назари олими ҳанафӣ санҷида шаванд.</p><h2>Мавзӯъҳои бахш</h2><ul><li>Шартҳо ва фарзҳои таҳорат</li><li>Ғусл ва ҳолатҳои воҷиб шудани он</li><li>Азон ва иқомат</li><li>Вақтҳо, шартҳо ва рукнҳои намоз</li><li>Тартиби намозҳои панҷвақта</li><li>Витр, суннат, нафл ва намози ҷаноза</li></ul><div class="notice">Ин рӯйхат мундариҷаи нақшавӣ мебошад, на дастури пурраи фиқҳӣ.</div></article>',
 duas:'<article class="content-panel"><span class="eyebrow">ЗИКР ВА ДУО</span><h1>Дуоҳои рӯзмарра</h1><p>Дуоҳо бо матни аслии арабӣ, маънои тоҷикӣ ва истиноди манбаъ пешниҳод мешаванд. Матни арабӣ пеш аз нашр бояд бо манбаи ҳадисӣ муқоиса гардад.</p><h2>Бахшҳои пешбинишуда</h2><ul><li>Дуои бедоршавӣ ва хоб</li><li>Дуои пеш аз хӯрок ва баъди он</li><li>Дуои хона ва сафар</li><li>Дуо барои падару модар ва фарзандон</li><li>Дуои беморӣ, шифо ва мағфират</li><li>Зикрҳои субҳу шом</li></ul><div class="notice">Дуои бе санади равшан ҳамчун ҳадиси саҳеҳ муаррифӣ намешавад.</div></article>',
-surahs:'<article class="content-panel"><span class="eyebrow">ҚУРЪОНИ КАРИМ</span><h1>114 сураи Қуръон</h1><p>Матни арабии Қуръон аз манбаи санҷидашуда гирифта мешавад. Тарҷумаи тоҷикӣ, транскрипсия ва шарҳи кӯтоҳ баъд аз муайян шудани иҷозати истифода ва санҷиши мутахассис илова мегарданд.</p><div class="notice">Дар ин нусха матни сураҳо ҳанӯз ворид нашудааст. Барои пешгирӣ аз хатои матни Қуръон, матни тахминӣ ё аз хотира навишташуда ҷой дода намешавад.</div><h2>Ҷустуҷӯи сура</h2><input class="search" placeholder="Номи сураро ҷустуҷӯ кунед…"><p>Рӯйхати сураҳо дар марҳилаи воридкунии матни аслӣ илова мешавад.</p></article>',
+surahs:'<article class="content-panel"><span class="eyebrow">ҚУРЪОНИ КАРИМ</span><h1>Сураҳои кӯтоҳ</h1><p>Дар ин марҳила панҷ сураи кӯтоҳ бо матни арабии аслӣ ворид шудаанд. Барои ҳар сура шумораи оятҳо нишон дода мешавад.</p><div class="notice">Матни арабӣ аз Tanzil Uthmani 1.1 айнан гирифта шудааст. Тарҷума ва шарҳи тоҷикӣ баъд аз санҷиши алоҳида илова мешаванд.</div><input id="surahSearch" class="search" type="search" placeholder="Ҷустуҷӯи сура…"><div id="surahList" class="surah-list"></div><div id="surahContent"></div><p class="source-credit">Манбаъ: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project</a> · <a href="QURAN_TEXT_NOTICE.md" target="_blank">Иҷозатнома ва огоҳиномаи ҳуқуқӣ</a></p></article>',
 saved:'<article class="content-panel"><h1>Дарсҳои нигоҳдошта</h1><p id="savedList"></p></article>',
 about:'<article class="content-panel"><h1>Дар бораи «Роҳи Қуръон»</h1><p>Лоиҳаи омӯзишии тоҷикӣ барои шурӯъкунандагон. Мазҳаб: ҳанафӣ. Рангҳо: сабзи зумуррадӣ, тиллоӣ ва сафеди гарм.</p><h2>Қоидаи эътимоднокӣ</h2><ul><li>Матни Қуръон бетағйир ва бо нишон додани манбаъ истифода мешавад.</li><li>Тарҷума ва шарҳ аз матни аслӣ ҷудо нишон дода мешаванд.</li><li>Ҳадис бо манбаъ ва дараҷаи санҷидашуда оварда мешавад.</li><li>Масъалаҳои фиқҳӣ бо манбаъҳои ҳанафӣ санҷида мешаванд.</li></ul><p>Манбаи матни Қуръон барои марҳилаи оянда: Tanzil.net — CC BY 3.0 бо риояи талаботи нисбатдиҳӣ.</p></article>'
 };
@@ -129,3 +129,26 @@ function addCompletionRefresh(key){
 const enhanceBase=enhanceCurrentPage;
 enhanceCurrentPage=function(key){enhanceBase(key);addCompletionControl(key);};
 drawHomeProgress();
+
+const renderWithSurahData=render;
+render=function(key){renderWithSurahData(key);if(key==="surahs")drawSurahList();};
+function drawSurahList(query=""){
+ const list=document.getElementById("surahList"),detail=document.getElementById("surahContent");if(!list||!detail)return;
+ detail.innerHTML="";list.hidden=false;const q=query.trim().toLocaleLowerCase();
+ const matches=(window.QURAN_SHORT_SURAHS||[]).filter(s=>s.tg.toLocaleLowerCase().includes(q)||s.name.toLocaleLowerCase().includes(q)||s.arabic.includes(query.trim()));
+ list.innerHTML="";
+ if(!matches.length){list.textContent="Сура ёфт нашуд.";return;}
+ matches.forEach(s=>{const b=document.createElement("button");b.className="surah-card";b.dataset.surahOpen=String(s.id);const name=document.createElement("strong");name.textContent=s.tg+" · "+s.name;const meta=document.createElement("small");meta.textContent=s.ayahs.length+" оят";const arabic=document.createElement("span");arabic.className="surah-card-arabic";arabic.textContent=s.arabic;b.append(name,meta,arabic);list.appendChild(b);});
+}
+function openSurah(id){
+ const s=(window.QURAN_SHORT_SURAHS||[]).find(x=>x.id===Number(id)),list=document.getElementById("surahList"),detail=document.getElementById("surahContent");if(!s||!detail)return;
+ list.hidden=true;detail.innerHTML="";
+ const back=document.createElement("button");back.className="text-button";back.textContent="← Бозгашт ба рӯйхат";back.addEventListener("click",()=>{list.hidden=false;detail.innerHTML="";});detail.appendChild(back);
+ const heading=document.createElement("h2");heading.textContent=s.tg+" ("+s.name+")";detail.appendChild(heading);
+ const count=document.createElement("p");count.className="notice";count.textContent="Сураи №"+s.id+" · "+s.ayahs.length+" оят";detail.appendChild(count);
+ const verses=document.createElement("div");verses.className="quran-verses";
+ s.ayahs.forEach((text,index)=>{const row=document.createElement("div");row.className="quran-ayah";const number=document.createElement("span");number.className="ayah-number";number.textContent=String(index+1);const arabic=document.createElement("p");arabic.className="quran-arabic";arabic.dir="rtl";arabic.lang="ar";arabic.textContent=text;row.append(number,arabic);verses.appendChild(row);});
+ detail.appendChild(verses);const note=document.createElement("p");note.className="notice";note.textContent="Тарҷумаи тоҷикӣ ва шарҳи оятҳо дар марҳилаи баъдӣ, баъд аз санҷиши манбаъ, илова мешаванд.";detail.appendChild(note);
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-surah-open]");if(b)openSurah(b.dataset.surahOpen);});
+document.addEventListener("input",e=>{if(e.target.id==="surahSearch")drawSurahList(e.target.value);});
