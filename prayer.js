@@ -58,7 +58,7 @@ function parseOfficial(html){
 async function getRows(){
  const validate=parsed=>Array.isArray(parsed)&&parsed.length>=20&&parsed.every(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&[r.fajr,r.dhuhr,r.asr,r.maghrib,r.isha].every(t=>/^\d{2}:\d{2}$/.test(t)));
  try{
-  const remote=await fetch("https://raw.githubusercontent.com/UMEDswaT/rah-i-quron/main/prayer-times.json",{cache:"no-store"});
+  const remote=await (window.RQNetwork?window.RQNetwork.fetchResponse("https://raw.githubusercontent.com/UMEDswaT/rah-i-quron/main/prayer-times.json",{cache:"no-store",timeout:12000,retries:1}):fetch("https://raw.githubusercontent.com/UMEDswaT/rah-i-quron/main/prayer-times.json",{cache:"no-store"}));
   if(!remote.ok)throw new Error("Prayer cache HTTP "+remote.status);
   const payload=await remote.json(),parsed=payload&&payload.data;
   if(payload.source!==SOURCE||payload.city!=="Душанбе"||payload.timezone!=="Asia/Dushanbe"||!validate(parsed))throw new Error("Remote timetable validation failed.");
@@ -66,13 +66,13 @@ async function getRows(){
   return {data:parsed,source:"live"};
  }catch(remoteError){
   try{
-   const res=await fetch(SOURCE,{cache:"no-store",headers:{Accept:"text/html"}});
+   const res=await (window.RQNetwork?window.RQNetwork.fetchResponse(SOURCE,{cache:"no-store",headers:{Accept:"text/html"},timeout:12000,retries:0}):fetch(SOURCE,{cache:"no-store",headers:{Accept:"text/html"}}));
    if(!res.ok)throw new Error("HTTP "+res.status);
    const parsed=parseOfficial(await res.text());
    try{localStorage.setItem("rqOfficialPrayerRows",JSON.stringify(parsed));localStorage.setItem("rqOfficialPrayerFetched",new Date().toISOString());}catch(_){}
    return {data:parsed,source:"official"};
   }catch(officialError){
-   try{const bundled=await fetch("./prayer-times.json",{cache:"no-store"});if(bundled.ok){const payload=await bundled.json();if(payload.source===SOURCE&&payload.city==="Душанбе"&&payload.timezone==="Asia/Dushanbe"&&validate(payload.data))return {data:payload.data,source:"bundled"};}}catch(_){}
+   try{const bundled=await (window.RQNetwork?window.RQNetwork.fetchResponse("./prayer-times.json",{cache:"no-store",timeout:6000,retries:0}):fetch("./prayer-times.json",{cache:"no-store"}));if(bundled.ok){const payload=await bundled.json();if(payload.source===SOURCE&&payload.city==="Душанбе"&&payload.timezone==="Asia/Dushanbe"&&validate(payload.data))return {data:payload.data,source:"bundled"};}}catch(_){}
    try{const cached=JSON.parse(localStorage.getItem("rqOfficialPrayerRows")||"[]");if(validate(cached))return {data:cached,source:"cached"};}catch(_){}
    return {data:rows,source:"december"};
   }
