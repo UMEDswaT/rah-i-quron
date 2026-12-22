@@ -2,7 +2,7 @@
 const assert=require("node:assert/strict"),fs=require("node:fs");
 const prayer=fs.readFileSync("prayer.js","utf8"),nav=fs.readFileSync("navigation.js","utf8"),css=fs.readFileSync("styles.css","utf8");
 assert.match(prayer,/function renderWudu\(\)/,"Wudu lesson renderer must exist");
-for(const phrase of ["Ният кардан","Дастҳоро шустан","Даҳонро чайқондан","Биниро шустан","Рӯйро шустан","Дастҳоро то оринҷ шустан","Масҳи сар ва гӯшҳо","Пойҳоро то буҷулак шустан"])assert.ok(prayer.includes(phrase),"Missing wudu step: "+phrase);
+for(const phrase of ["Ният кардан","Бо «Бисмиллоҳ» оғоз кардан","Дастҳоро шустан","Даҳонро чайқондан","Биниро шустан","Рӯйро шустан","Дастҳоро то оринҷ шустан","Масҳи сар ва гӯшҳо","Пойҳоро то буҷулак шустан"])assert.ok(prayer.includes(phrase),"Missing wudu step: "+phrase);
 for(const phrase of ["Чор фарзи таҳорат","масҳи чоряки сар","Пас аз таҳорат","Чӣ чиз таҳоратро мешиканад"])assert.ok(prayer.includes(phrase),"Missing essential wudu teaching: "+phrase);
 assert.match(prayer,/aria-label='Шустани дастҳо'/,"Step illustrations must be accessible SVGs");
 assert.match(nav,/wudu:"wudu"/,"Wudu route must be reachable");
