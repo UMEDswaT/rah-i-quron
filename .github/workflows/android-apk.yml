@@ -61,11 +61,11 @@ jobs:
 
       - name: Prepare web assets
         run: |
+          npm install --no-save sharp --no-audit --no-fund
           mkdir -p www assets
           cp logo.svg assets/logo.svg
           cp icon.svg assets/icon.svg
-          convert icon.svg -background '#075b46' -alpha remove -resize 1024x1024 assets/icon.png
-          convert logo.svg -background '#063f33' -alpha remove -resize 1800x1800 -gravity center -extent 2048x2048 assets/splash.png
+          node -e \"const sharp=require('sharp'); Promise.all([sharp('icon.svg').resize(1024,1024,{fit:'contain',background:'#075b46'}).png().toFile('assets/icon.png'),sharp('logo.svg').resize(2048,2048,{fit:'contain',background:'#063f33'}).png().toFile('assets/splash.png')]).catch(e=>{console.error(e);process.exit(1)})\"
           cp index.html styles.css network.js app.js curriculum.js features.js prayer.js audio.js logo.svg icon.svg surahs-data.js prayer-times.json manifest.json sw.js SOURCES.md QURAN_TEXT_NOTICE.md www/
 
       - name: Create Android project
