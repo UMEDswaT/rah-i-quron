@@ -119,3 +119,50 @@
 .course-panel .course-options button{min-width:90px}
 
 .letter-audio-source{display:inline-block;margin:4px 0 12px;color:#075b46;font-size:12px;font-weight:700;text-underline-offset:3px}
+
+/* Навсозии намуди асосӣ — сабзи зумуррадӣ ва тиллоӣ */
+:root{--green:#075b46;--deep:#063f33;--gold:#c9a34e;--cream:#fbfaf5;--line:#e8e5d9}
+.brand-mark{width:48px;height:48px;border-radius:50%;background:#075b46;border:1px solid #c9a34e;padding:2px;box-shadow:0 2px 9px #063f331c}
+.brand-mark img{object-fit:contain;border-radius:50%}
+.welcome-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 18px}
+.welcome-row h1{font-family:Georgia,serif;color:#075b46;font-size:clamp(25px,4vw,34px);margin:5px 0}
+.welcome-row p{font-size:13px;color:#66746c;margin:0;line-height:1.6}
+.welcome-row>img{width:70px;height:70px;object-fit:contain;border-radius:50%;background:#075b46;border:1px solid #d2b76d;padding:4px}
+.home-search-wrap{display:flex;align-items:center;gap:9px;padding:5px 7px 5px 15px;background:#edf2ec;border:1px solid #e3e9e1;border-radius:13px;margin:17px 0}
+.home-search-wrap span{font-size:23px;color:#5b7568}
+.home-search-wrap input{min-width:0;flex:1;border:0;outline:0;background:transparent;padding:10px 0;font:13px Manrope;color:#183b2f}
+.home-search-wrap button{border:0;border-radius:10px;background:#078265;color:#fff;width:42px;height:40px;font-size:19px}
+.home-hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:205px;padding:24px 25px;border-radius:19px;background:radial-gradient(circle at 80% 15%,#188064 0,#0b634c 38%,#064535 100%);color:#fff;box-shadow:0 8px 22px #063f3320}
+.home-hero:after{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(45deg,#ffffff08 0 1px,transparent 1px 18px);pointer-events:none}
+.home-hero-copy{position:relative;z-index:1;max-width:62%}
+.home-hero-copy>span,.daily-card>span{font-size:10px;letter-spacing:2px;color:#e6cd83;font-weight:800}
+.home-hero h2{font-family:Georgia,serif;font-size:clamp(24px,4vw,35px);line-height:1.15;margin:10px 0}
+.home-hero p{font-size:12px;color:#d8e8df;margin:0}
+.home-hero .primary{background:#e4c66f;color:#244334;border-radius:30px;padding:11px 17px;margin-top:17px}
+.home-hero-art{width:34%;display:grid;place-items:center;position:relative;z-index:1}
+.home-hero-art img{width:min(190px,100%);filter:drop-shadow(0 8px 12px #001b12aa)}
+.home-section{margin:25px 0 18px}
+.home-section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.home-section-head h2{font-size:19px;color:#174b3d;margin:0}
+.home-section-head button{border:0;background:transparent;color:#087052;font-weight:700}
+.home-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.home-tile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:136px;padding:15px;border:1px solid #e8e9df;border-radius:16px;background:#fff;box-shadow:0 3px 12px #143a2408;color:#1c3c30}
+.home-tile .tile-symbol{display:grid;place-items:center;width:46px;height:46px;margin-bottom:10px;border-radius:13px;background:#f1f6ef;color:#087052;font:25px Amiri,serif}
+.home-tile b{font-size:14px}.home-tile small{font-size:11px;color:#748078;margin-top:4px}
+.home-tile.tile-green{background:linear-gradient(135deg,#e3f0e7,#f8faf4)}
+.home-tile.tile-gold{background:linear-gradient(135deg,#fff8e6,#fffdf7)}
+.continue-card{display:flex;align-items:center;gap:14px;margin:18px 0;padding:12px;border:1px solid #e8e8dd;border-radius:15px;background:#fff;box-shadow:0 4px 15px #143a2409}
+.continue-art{width:94px;height:92px;flex:0 0 94px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#e8f0e6,#f9f1d9)}
+.continue-art img{width:80px;height:80px;object-fit:contain}
+.continue-card small{font-size:9px;color:#9b8242;letter-spacing:1.3px;font-weight:800}
+.continue-card h3{font-size:14px;color:#075b46;margin:4px 0}
+.continue-card p{font-size:11px;color:#77827b;margin:0 0 7px}
+.continue-card button{border:0;background:transparent;color:#087052;font-weight:800;padding:0;font-size:11px}
+.daily-card{margin:18px 0;padding:18px;border-radius:16px;background:linear-gradient(120deg,#07533f,#087052);color:#fff}
+.daily-card p{font-size:12px;line-height:1.8;color:#e5eee8}
+.daily-card .daily-arabic{font:25px/1.9 Amiri,serif;text-align:right;color:#f4dc94}
+.daily-card small{font-size:10px;color:#e2cb86}
+.home-stats{display:grid;grid-template-columns:repeat(3,1fr);padding:14px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.home-stats div{text-align:center;border-right:1px solid var(--line)}.home-stats div:last-child{border:0}
+.home-stats b{display:block;color:#075b46;font-size:21px}.home-stats small{color:#77827b;font-size:10px}
+@media(max-width:520px){.main:has(.welcome-row){padding:18px 14px}.home-hero{min-height:190px;padding:19px 17px}.home-hero-art{width:35%}.home-hero-art img{width:130px}.home-tiles{gap:9px}.home-tile{min-height:128px;padding:12px}.continue-art{width:78px;height:80px;flex-basis:78px}.continue-art img{width:70px;height:70px}}
