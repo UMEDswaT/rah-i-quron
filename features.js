@@ -43,10 +43,28 @@ if(typeof previousRender==="function"){
 }
 // render() in the original classic script is a global lexical binding; replace it directly.
 try{const original=render;render=function(key){if(["daily","adhkar","tasbih","qsearch"].includes(key))renderFeature(key);else original(key);};}catch(_){}
+function normalizeArabic(value){
+ return String(value||"").normalize("NFC")
+  .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,"")
+  .replace(/[\u0640\s]/g,"")
+  .replace(/[أإآٱ]/g,"ا")
+  .replace(/ى/g,"ي");
+}
+function openSurahAtAyah(surahId,ayahNumber){
+ render("surahs");
+ openSurah(Number(surahId));
+ const rows=document.querySelectorAll("#surahContent .quran-ayah");
+ const target=rows[Number(ayahNumber)-1];
+ if(target){
+  target.classList.add("ayah-focus");
+  target.scrollIntoView({behavior:"smooth",block:"center"});
+  window.setTimeout(()=>target.classList.remove("ayah-focus"),2400);
+ }
+}
 function searchQuran(value){
- const term=value.trim();const out=document.getElementById("quranSearchResults"),count=document.getElementById("quranSearchCount");if(!out||!count)return;
+ const term=normalizeArabic(value.trim());const out=document.getElementById("quranSearchResults"),count=document.getElementById("quranSearchCount");if(!out||!count)return;
  out.replaceChildren();if(!term){count.textContent="Калимаи арабиро ҷустуҷӯ кунед.";return;}
- let found=0;for(const s of quran()){for(let i=0;i<s.ayahs.length;i++){if(s.ayahs[i].includes(term)){found++;if(found<=100){const b=document.createElement("button");b.className="surah-card";b.innerHTML="<strong>"+esc(s.tg)+" · ояти "+(i+1)+"</strong><span class='surah-card-arabic' dir='rtl'>"+esc(s.ayahs[i])+"</span>";b.addEventListener("click",()=>{render("surahs");openSurah(s.id);});out.appendChild(b);}}}}
+ let found=0;for(const s of quran()){for(let i=0;i<s.ayahs.length;i++){if(normalizeArabic(s.ayahs[i]).includes(term)){found++;if(found<=100){const b=document.createElement("button");b.className="surah-card";b.innerHTML="<strong>"+esc(s.tg)+" · ояти "+(i+1)+"</strong><span class='surah-card-arabic' dir='rtl'>"+esc(s.ayahs[i])+"</span>";b.addEventListener("click",()=>openSurahAtAyah(s.id,i+1));out.appendChild(b);}}}}
  count.textContent="Ёфт шуд: "+found+" оят"+(found>100?" · 100 натиҷаи аввал нишон дода шуд":"");
 }
 function getCount(){try{return Math.max(0,Number(localStorage.getItem("rqTasbih")||0)||0)}catch(_){return 0}}
@@ -58,7 +76,7 @@ document.addEventListener("click",async e=>{
  if(e.target.closest("#tasbihReset"))setCount(0);
  if(e.target.closest("#tasbih33")||e.target.closest("#tasbih99")){goal=e.target.closest("#tasbih33")?33:99;const g=document.getElementById("tasbihGoal");if(g)g.textContent="Ҳадаф: "+goal+" · боқимонда: "+Math.max(0,goal-getCount());}
  if(e.target.closest("#tasbihTap")&&goal){const g=document.getElementById("tasbihGoal");if(g)g.textContent="Ҳадаф: "+goal+" · боқимонда: "+Math.max(0,goal-getCount());}
- if(e.target.closest("[data-open-daily]")){const b=e.target.closest("[data-open-daily]");render("surahs");openSurah(Number(b.dataset.openDaily));}
+ if(e.target.closest("[data-open-daily]")){const b=e.target.closest("[data-open-daily]");openSurahAtAyah(Number(b.dataset.openDaily),Number(b.dataset.ayah||1));}
  if(e.target.closest("[data-adhkar-load]"))loadAdhkar();
 });
 document.addEventListener("input",e=>{if(e.target.id==="quranSearchInput")searchQuran(e.target.value);});
