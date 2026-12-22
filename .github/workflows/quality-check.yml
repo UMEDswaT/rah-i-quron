@@ -28,6 +28,8 @@ jobs:
           node --check surahs-data.js
       - name: Test lesson curriculum integrity
         run: node tests/curriculum.test.cjs
+      - name: Test Quran surah section integrity
+        run: node tests/surahs.test.cjs
       - name: Validate JSON metadata
         run: |
           python -m json.tool manifest.json > /dev/null
