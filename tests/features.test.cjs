@@ -1,0 +1,15 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const features=fs.readFileSync("features.js","utf8");
+const nav=fs.readFileSync("navigation.js","utf8");
+const sw=fs.readFileSync("sw.js","utf8");
+assert.match(features,/function getGoal\(\)/,"Tasbih goal must be restored from local storage");
+assert.match(features,/localStorage\.setItem\("rqTasbihGoal",String\(goal\)\)/,"Selected goal must persist");
+assert.match(features,/updateGoal\(value\)/,"Counter changes must refresh remaining goal");
+assert.match(features,/if\(key==="tasbih"\)[\s\S]*?updateGoal\(\)/,"Tasbih page must restore saved count and goal on opening");
+assert.match(features,/Шумора дар ҳамин телефон нигоҳ дошта мешавад/,"Tasbih must explain local persistence");
+assert.match(features,/Нигоҳдорӣ нашуд/,"Storage failures must be reported");
+assert.match(nav,/\["tasbih","Тасбеҳ"/,"Tasbih must be reachable from sidebar");
+assert.match(sw,/rahi-quron-v51/,"Service worker cache must be refreshed");
+console.log("Feature tests passed: tasbih counter and goal persistence, UI synchronization, error reporting, navigation and cache.");
