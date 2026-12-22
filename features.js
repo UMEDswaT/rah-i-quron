@@ -80,26 +80,39 @@ document.addEventListener("click",async e=>{
  if(e.target.closest("[data-adhkar-load]"))loadAdhkar();
 });
 document.addEventListener("input",e=>{if(e.target.id==="quranSearchInput")searchQuran(e.target.value);});
+async function getOpenDuaData(cacheKey,url){
+ const cached=window.RQNetwork?.cacheGet(cacheKey);
+ if(window.RQNetwork&&!window.RQNetwork.online()){
+  if(cached)return {data:cached,cached:true};
+  throw new Error("Интернет нест ва ин маълумот ҳанӯз дар телефон нигоҳ дошта нашудааст.");
+ }
+ try{
+  const response=await (window.RQNetwork?window.RQNetwork.fetchResponse(url,{headers:{Accept:"application/json"},timeout:14000,retries:1}):fetch(url,{headers:{Accept:"application/json"}}));
+  if(!response.ok)throw new Error("Ҷавоби сервер: "+response.status);
+  const data=await response.json();window.RQNetwork?.cacheSet(cacheKey,data);
+  return {data,cached:false};
+ }catch(error){if(cached)return {data:cached,cached:true};throw error;}
+}
 async function loadAdhkar(){
  const status=document.getElementById("adhkarStatus"),list=document.getElementById("adhkarList");if(!status||!list)return;
- status.textContent="Рӯйхат бор мешавад…";list.replaceChildren();
+ status.textContent="Рӯйхати зикрҳо бор мешавад…";list.replaceChildren();
  try{
-  const response=await (window.RQNetwork?window.RQNetwork.fetchResponse("https://api.opendua.org/v2/collections/hisn-al-muslim/chapters",{headers:{Accept:"application/json"},timeout:14000,retries:1}):fetch("https://api.opendua.org/v2/collections/hisn-al-muslim/chapters",{headers:{Accept:"application/json"}}));
-  if(!response.ok)throw new Error("Манбаи OpenDua ҷавоби дуруст надод ("+response.status+").");
-  const payload=await response.json();const chapters=Array.isArray(payload)?payload:(payload.chapters||payload.data?.chapters||payload.data||[]);
-  if(!Array.isArray(chapters)||!chapters.length)throw new Error("Шакли маълумоти боби зикрҳо тасдиқ нашуд.");
+  const result=await getOpenDuaData("adhkar:chapters","https://api.opendua.org/v2/collections/hisn-al-muslim/chapters");
+  const payload=result.data,chapters=Array.isArray(payload)?payload:(payload.chapters||payload.data?.chapters||payload.data||[]);
+  if(!Array.isArray(chapters)||!chapters.length)throw new Error("Шакли маълумоти бобҳои OpenDua тасдиқ нашуд.");
   chapters.forEach(ch=>{const b=document.createElement("button");b.className="surah-card";b.textContent=ch.title||ch.name||("Боби "+(ch.number||""));b.addEventListener("click",()=>loadChapter(ch));list.appendChild(b);});
-  status.textContent="Бобҳо: "+chapters.length+". Барои дидани матн бобро интихоб кунед. Манбаъ: OpenDua / Ҳиснул-муслим.";
+  status.textContent="Бобҳо: "+chapters.length+". "+(result.cached?"Нусхаи нигоҳдошташуда истифода шуд.":"Аз OpenDua нав шуд.")+" Барои дидани матн бобро интихоб кунед.";
  }catch(err){status.textContent=(err.message||"Хато ҳангоми боркунӣ.")+" Пайвасти интернетро санҷед. Матни тахминӣ нишон дода намешавад.";}
 }
 async function loadChapter(ch){
  const detail=document.getElementById("adhkarDetail");if(!detail)return;detail.textContent="Матни боб бор мешавад…";
  try{
-  const id=encodeURIComponent(ch.id);const response=await (window.RQNetwork?window.RQNetwork.fetchResponse("https://api.opendua.org/v2/collections/hisn-al-muslim/chapters/"+id+"/entries",{headers:{Accept:"application/json"},timeout:14000,retries:1}):fetch("https://api.opendua.org/v2/collections/hisn-al-muslim/chapters/"+id+"/entries",{headers:{Accept:"application/json"}}));
-  if(!response.ok)throw new Error("Ҷавоби сервер: "+response.status);
-  const payload=await response.json();const entries=Array.isArray(payload)?payload:(payload.entries||payload.data?.entries||payload.data||payload.result||[]);
+  if(!ch||!ch.id)throw new Error("Рақами боби OpenDua ёфт нашуд.");
+  const result=await getOpenDuaData("adhkar:chapter:"+ch.id,"https://api.opendua.org/v2/collections/hisn-al-muslim/chapters/"+encodeURIComponent(ch.id)+"/entries");
+  const payload=result.data,entries=Array.isArray(payload)?payload:(payload.entries||payload.data?.entries||payload.data||payload.result||[]);
   detail.replaceChildren();const h=document.createElement("h2");h.textContent=ch.title||"Зикрҳо";detail.appendChild(h);
-  if(!Array.isArray(entries)||!entries.length){detail.textContent="Дар ин ҷавоби сервер матни сабтҳо нест. Лутфан аз нав кӯшиш кунед.";return;}
+  if(!Array.isArray(entries)||!entries.length){detail.textContent="Дар ҷавоби сервер матни сабтҳо нест.";return;}
+  if(result.cached){const note=document.createElement("p");note.className="notice";note.textContent="Нусхаи қаблан нигоҳдошташуда нишон дода мешавад.";detail.appendChild(note);}
   entries.forEach(entry=>{const b=document.createElement("button");b.className="surah-card";b.textContent=entry.title||entry.id||"Дуо";b.addEventListener("click",()=>loadEntry(entry));detail.appendChild(b);});
  }catch(err){detail.textContent="Матни боб дастрас нашуд: "+(err.message||"хатои номаълум");}
 }
@@ -107,14 +120,28 @@ async function loadEntry(entry){
  const detail=document.getElementById("adhkarDetail");if(!detail||!entry.id)return;
  detail.textContent="Дуо бор мешавад…";
  try{
-  const response=await (window.RQNetwork?window.RQNetwork.fetchResponse("https://api.opendua.org/v2/entries/"+encodeURIComponent(entry.id),{headers:{Accept:"application/json"},timeout:14000,retries:1}):fetch("https://api.opendua.org/v2/entries/"+encodeURIComponent(entry.id),{headers:{Accept:"application/json"}}));
-  if(!response.ok)throw new Error("Ҷавоби сервер: "+response.status);
-  const data=await response.json();const root=data.entry||data.data||data;
-  const blocks=[],recordings=[];function walk(x){if(!x||typeof x!=="object")return;if(Array.isArray(x)){x.forEach(walk);return;}if(x.dua&&x.dua.arabic)blocks.push(x.dua);if(Array.isArray(x.recordings))recordings.push(...x.recordings);for(const [k,v] of Object.entries(x))if(k!=="dua"&&k!=="recordings")walk(v);}
+  const result=await getOpenDuaData("adhkar:entry:"+entry.id,"https://api.opendua.org/v2/entries/"+encodeURIComponent(entry.id));
+  const data=result.data,root=data.entry||data.data||data;
+  const blocks=[],recordings=[];
+  function walk(x){
+   if(!x||typeof x!=="object")return;
+   if(Array.isArray(x)){x.forEach(walk);return;}
+   if(x.dua&&x.dua.arabic)blocks.push(x.dua);
+   if(Array.isArray(x.recordings))recordings.push(...x.recordings);
+   for(const [k,v] of Object.entries(x))if(k!=="dua"&&k!=="recordings")walk(v);
+  }
   walk(root);detail.replaceChildren();const h=document.createElement("h2");h.textContent=root.title||entry.title||"Дуо";detail.appendChild(h);
+  if(result.cached){const note=document.createElement("p");note.className="notice";note.textContent="Нусхаи нигоҳдошташуда аз хотираи телефон.";detail.appendChild(note);}
   if(!blocks.length){detail.textContent="Матни арабии ин сабт аз API гирифта нашуд; барои пешгирии хато намоиш дода нашуд.";return;}
-  blocks.forEach(d=>{const p=document.createElement("p");p.className="quran-arabic";p.dir="rtl";p.lang="ar";p.textContent=d.arabic;detail.appendChild(p);if(d.transliteration){const t=document.createElement("p");t.textContent="Талаффуз: "+d.transliteration;detail.appendChild(t);}if(d.translation){const tr=document.createElement("p");tr.textContent="Маъно (англисӣ; тарҷумаи тоҷикӣ ҳоло дастрас нест): "+d.translation;detail.appendChild(tr);} (d.references||[]).forEach(ref=>{const r=document.createElement("p");r.className="source-credit";r.textContent=ref.source||ref.text||JSON.stringify(ref);detail.appendChild(r);});});
-  if(root.sourceReference){const sourceRef=document.createElement("p");sourceRef.className="source-credit";sourceRef.textContent="Ҳиснул-муслим · рақами сабт: "+root.sourceReference;detail.appendChild(sourceRef);}recordings.forEach(rec=>{if(rec.url){const label=document.createElement("p");label.textContent="Қироати аудио";const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=rec.url;audio.style.width="100%";detail.append(label,audio);}});const ref=document.createElement("p");ref.className="source-credit";ref.textContent="Манбаъ: Ҳиснул-муслим · OpenDua.";detail.appendChild(ref);
+  blocks.forEach(d=>{
+   const p=document.createElement("p");p.className="quran-arabic";p.dir="rtl";p.lang="ar";p.textContent=d.arabic;detail.appendChild(p);
+   if(d.transliteration){const t=document.createElement("p");t.textContent="Талаффуз: "+d.transliteration;detail.appendChild(t);}
+   if(d.translation){const tr=document.createElement("p");tr.textContent="Маъно (англисӣ; тарҷумаи тоҷикӣ ҳоло дастрас нест): "+d.translation;detail.appendChild(tr);}
+   (d.references||[]).forEach(ref=>{const r=document.createElement("p");r.className="source-credit";r.textContent=ref.source||ref.text||JSON.stringify(ref);detail.appendChild(r);});
+  });
+  if(root.sourceReference){const sourceRef=document.createElement("p");sourceRef.className="source-credit";sourceRef.textContent="Ҳиснул-муслим · рақами сабт: "+root.sourceReference;detail.appendChild(sourceRef);}
+  recordings.forEach(rec=>{if(rec.url&&rec.url.startsWith("https://")){const label=document.createElement("p");label.textContent="Қироати аудио";const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=rec.url;audio.style.width="100%";detail.append(label,audio);}});
+  const ref=document.createElement("p");ref.className="source-credit";ref.textContent="Манбаъ: Ҳиснул-муслим · OpenDua.";detail.appendChild(ref);
  }catch(err){detail.textContent="Дуо дастрас нашуд: "+(err.message||"хатои номаълум");}
 }
 })();
