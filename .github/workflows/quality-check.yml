@@ -35,6 +35,10 @@ jobs:
           grep -q 'function render' app.js
           grep -q 'curriculum.js' index.html
           grep -q 'curriculum.js' sw.js
+          test -s icon.svg
+          test -s logo.svg
+          grep -q 'welcome-row' app.js
+          grep -q 'home-tiles' styles.css
           grep -q 'network.js' index.html
           grep -q 'network.js' sw.js
           grep -q 'audio.js' index.html
