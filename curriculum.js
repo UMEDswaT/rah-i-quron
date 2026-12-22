@@ -34,7 +34,7 @@ function speakArabic(text){
 function addCourse(){
  const panel=document.querySelector(".content-panel");if(!panel||document.getElementById("rqCourse"))return;
  const section=document.createElement("section");section.id="rqCourse";section.className="course-panel";
- section.innerHTML='<h2>Дарсҳои осон — 18 қадам</h2><p class="course-intro">Ҳар рӯз 10–15 дақиқа: гӯш кун, бин, такрор кун ва оят бихон.</p><div id="rqCourseProgress" class="notice"></div><div id="rqCourseBody"></div><div class="course-controls"><button type="button" id="rqPrev">← Қаблӣ</button><button type="button" id="rqNext">Оянда →</button></div><div class="course-index-title">Интихоби дарс</div><div class="course-index"></div>';
+ section.innerHTML='<h2>Дарсҳои осон — 18 қадам</h2><p class="course-intro">Роҳи зуд: 3 бор гӯш кун, 3 бор ҳамроҳи аудио бихон, 1 бор бе аудио такрор кун. Ҳар рӯз 10–15 дақиқа машқ кун ва пеш аз дарси нав дарси гузаштаро кӯтоҳ такрор намо.</p><div id="rqCourseProgress" class="notice"></div><div id="rqCourseBody"></div><div class="course-controls"><button type="button" id="rqPrev">← Қаблӣ</button><button type="button" id="rqNext">Оянда →</button></div><div class="course-index-title">Интихоби дарс</div><div class="course-index"></div>';
  panel.appendChild(section);
  let current=0;
  const body=section.querySelector("#rqCourseBody");
