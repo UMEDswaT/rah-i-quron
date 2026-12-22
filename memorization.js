@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 const main=document.getElementById("main");
-const names={1:"Фотиҳа",108:"Кавсар",112:"Ихлос",113:"Фалақ",114:"Нос"};
+const names={1:"Фотиҳа",105:"Фил",106:"Қурайш",107:"Моъун",108:"Кавсар",112:"Ихлос",113:"Фалақ",114:"Нос"};
 const key="rqMemorizedSurahs";
 function saved(){try{const a=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(a)?a.filter(x=>Number.isInteger(x)):[]}catch(_){return[]}}
 function mark(id){const a=saved(),next=a.includes(id)?a.filter(x=>x!==id):[...a,id];try{localStorage.setItem(key,JSON.stringify(next))}catch(_){}return next.includes(id)}
