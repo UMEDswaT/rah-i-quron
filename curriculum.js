@@ -24,12 +24,55 @@ const alphabet=[["ا","أَلِف"],["ب","بَاء"],["ت","تَاء"],["ث","�
 const KEY="rqCourseCompleted";
 function read(){try{return JSON.parse(localStorage.getItem(KEY)||"[]").filter(n=>Number.isInteger(n)&&n>=0&&n<lessons.length)}catch(_){return[]}}
 function save(a){try{localStorage.setItem(KEY,JSON.stringify([...new Set(a)]));return true}catch(_){return false}}
+const letterAudio={
+ "ا":"https://www.imamfaisal.com/wp-content/uploads/jawf_mudd_letters.mp3",
+ "ب":"https://www.imamfaisal.com/wp-content/uploads/lips_ba.mp3",
+ "ت":"https://www.imamfaisal.com/wp-content/uploads/tip_ta.mp3",
+ "ث":"https://www.imamfaisal.com/wp-content/uploads/tip_tha.mp3",
+ "ج":"https://www.imamfaisal.com/wp-content/uploads/middle_jeem.mp3",
+ "خ":"https://www.imamfaisal.com/wp-content/uploads/letter_khaa.mp3",
+ "ذ":"https://www.imamfaisal.com/wp-content/uploads/tip_zha.mp3",
+ "ر":"https://www.imamfaisal.com/wp-content/uploads/tip_ra.mp3",
+ "ز":"https://www.imamfaisal.com/wp-content/uploads/tip_zay.mp3",
+ "س":"https://www.imamfaisal.com/wp-content/uploads/tip_seen.mp3",
+ "ش":"https://www.imamfaisal.com/wp-content/uploads/middle_sheen.mp3",
+ "ص":"https://www.imamfaisal.com/wp-content/uploads/tip_saad.mp3",
+ "ض":"https://www.imamfaisal.com/wp-content/uploads/side_daad.mp3",
+ "ط":"https://www.imamfaisal.com/wp-content/uploads/tip_taa.mp3",
+ "ظ":"https://www.imamfaisal.com/wp-content/uploads/tip_dhaa.mp3",
+ "غ":"https://www.imamfaisal.com/wp-content/uploads/letter_ghayn.mp3",
+ "ف":"https://www.imamfaisal.com/wp-content/uploads/lips_fa.mp3",
+ "ق":"https://www.imamfaisal.com/wp-content/uploads/tajwid_qaaf.mp3",
+ "ك":"https://www.imamfaisal.com/wp-content/uploads/back_tongue_kaaf.mp3",
+ "ل":"https://www.imamfaisal.com/wp-content/uploads/side_tongue_lam.mp3",
+ "م":"https://www.imamfaisal.com/wp-content/uploads/lips_meem.mp3",
+ "ن":"https://www.imamfaisal.com/wp-content/uploads/tip_noon.mp3",
+ "و":"https://www.imamfaisal.com/wp-content/uploads/lips_waw.mp3",
+ "ي":"https://www.imamfaisal.com/wp-content/uploads/middle_tongue_ya.mp3"
+};
+let activeLetterAudio=null;
 function speakArabic(text){
- if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){alert("Овози арабӣ дар телефони шумо дастрас нест. Танзимоти матн-ба-овозро санҷед.");return;}
+ if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){alert("Овози номи ҳарф дар дастгоҳи шумо дастрас нест.");return;}
  window.speechSynthesis.cancel();
  const utterance=new SpeechSynthesisUtterance(text);utterance.lang="ar-SA";utterance.rate=0.78;
  const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>/^ar([_-]|$)/i.test(v.lang));if(voice)utterance.voice=voice;
  window.speechSynthesis.speak(utterance);
+}
+function playLetter(letter,name,button){
+ if(activeLetterAudio){activeLetterAudio.pause();activeLetterAudio=null;}
+ if(window.speechSynthesis)window.speechSynthesis.cancel();
+ const url=letterAudio[letter];
+ if(url){
+  const audio=new Audio(url);activeLetterAudio=audio;
+  const label=button.querySelector("small");label.textContent="Бор мешавад…";
+  audio.addEventListener("playing",()=>label.textContent="Қироат мешавад…",{once:true});
+  audio.addEventListener("ended",()=>{label.textContent="Такрор кун";activeLetterAudio=null;});
+  audio.addEventListener("error",()=>{label.textContent="Номи ҳарфро бишнав";activeLetterAudio=null;speakArabic(name);},{once:true});
+  audio.play().catch(()=>{label.textContent="Номи ҳарфро бишнав";activeLetterAudio=null;speakArabic(name);});
+ }else{
+  const label=button.querySelector("small");label.textContent="Номи ҳарф (овози дастгоҳ)";
+  speakArabic(name);
+ }
 }
 function addCourse(){
  const panel=document.querySelector(".content-panel");if(!panel||document.getElementById("rqCourse"))return;
@@ -50,21 +93,21 @@ function addCourse(){
   if(item.letters&&item.letters.length){
    const soundTitle=document.createElement("h4");soundTitle.textContent="Овози номи ҳарфҳоро бишнав";
    const grid=document.createElement("div");grid.className="letter-sound-grid";
-   item.letters.forEach(([letter,name])=>{const b=document.createElement("button");b.type="button";b.className="letter-sound";b.innerHTML='<span lang="ar" dir="rtl"></span><small>Гӯш кун</small>';b.querySelector("span").textContent=letter;b.setAttribute("aria-label","Овози номи ҳарфи "+letter);b.addEventListener("click",()=>speakArabic(name));grid.appendChild(b);});
+   item.letters.forEach(([letter,name])=>{const b=document.createElement("button");b.type="button";b.className="letter-sound";b.innerHTML='<span lang="ar" dir="rtl"></span><small>Гӯш кун</small>';b.querySelector("span").textContent=letter;b.setAttribute("aria-label","Овози номи ҳарфи "+letter);b.addEventListener("click",()=>playLetter(letter,name,b));grid.appendChild(b);});
    body.append(soundTitle,grid);
-   const voiceNote=document.createElement("p");voiceNote.className="audio-note";voiceNote.textContent="Ин овози номи ҳарф аст. Барои шунидани талаффузи алоҳидаи ҳарф ва санҷидани махраҷ аз қории омӯзгор истифода баред.";body.appendChild(voiceNote);const soundLink=document.createElement("a");soundLink.href="https://madinaharabic.com/free-content/reading/lesson-1/part-1";soundLink.target="_blank";soundLink.rel="noopener noreferrer";soundLink.className="letter-audio-source";soundLink.textContent="Кушодани ҷадвали аудиоии талаффузи ҳарфҳо";body.appendChild(soundLink);
+   const voiceNote=document.createElement("p");voiceNote.className="audio-note";voiceNote.textContent="Барои ҳарфҳои дорои сабти омӯзгорӣ аудиои махраҷ пахш мешавад. Дар ҳарфҳои дигар овози дастгоҳ танҳо номи ҳарфро мехонад; ин ҷойгузини талаффузи устоди таҷвид нест.";body.appendChild(voiceNote);const soundLink=document.createElement("a");soundLink.href="https://imamfaisal.com/articulation/";soundLink.target="_blank";soundLink.rel="noopener noreferrer";soundLink.className="letter-audio-source";soundLink.textContent="Манбаи сабтҳои омӯзгории махраҷи ҳарфҳо";body.appendChild(soundLink);
   }
   const [surah,ayah,global,text, surahName]=item.ref;
   const practice=document.createElement("section");practice.className="lesson-audio";
   const audioTitle=document.createElement("h4");audioTitle.textContent="Гӯш кун ва аз рӯйи сура бихон";
   const surahLabel=document.createElement("p");surahLabel.textContent="Сураи "+surahName+" · ояти "+ayah;
   const verse=document.createElement("p");verse.className="arabic-line lesson-verse";verse.dir="rtl";verse.lang="ar";verse.textContent=text;
-  const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.playsInline=true;audio.src="https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+global+".mp3";audio.setAttribute("aria-label","Қироати ояти "+ayah+" аз сураи "+surahName);
+  const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.playsInline=true;audio.src="https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+global+".mp3";audio.setAttribute("aria-label","Қироати ояти "+ayah+" аз сураи "+surahName);const verseStatus=document.createElement("p");verseStatus.className="audio-note";verseStatus.setAttribute("aria-live","polite");verseStatus.textContent="Барои шунидан интернет лозим аст.";audio.addEventListener("playing",()=>verseStatus.textContent="Оят садо медиҳад. Гӯш кунед ва такрор намоед.");audio.addEventListener("error",()=>verseStatus.textContent="Аудиои оят дастрас нашуд. Интернетро санҷед ва дубора кӯшиш кунед.");
   const repeat=document.createElement("button");repeat.type="button";repeat.className="repeat-audio";repeat.textContent="Такрори аудио 3 бор";
   let repeatLeft=0;audio.addEventListener("ended",()=>{if(repeatLeft>1){repeatLeft--;audio.currentTime=0;audio.play().catch(()=>{repeatLeft=0;});}else repeatLeft=0;});
   repeat.addEventListener("click",()=>{repeatLeft=3;audio.currentTime=0;audio.play().catch(()=>{repeatLeft=0;});});
   const source=document.createElement("small");source.className="audio-note";source.textContent="Қорӣ: Мишорӣ Рошид Ал-Афосӣ · барои аудио интернет лозим аст.";
-  const fullTitle=document.createElement("h4");fullTitle.textContent="Ё тамоми сураро гӯш кун";const fullAudio=document.createElement("audio");fullAudio.controls=true;fullAudio.preload="none";fullAudio.playsInline=true;fullAudio.src="https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/"+surah+".mp3";fullAudio.setAttribute("aria-label","Қироати пурраи сураи "+surahName);practice.append(audioTitle,surahLabel,verse,audio,repeat,source,fullTitle,fullAudio);body.appendChild(practice);
+  const fullTitle=document.createElement("h4");fullTitle.textContent="Ё тамоми сураро гӯш кун";const fullAudio=document.createElement("audio");fullAudio.controls=true;fullAudio.preload="none";fullAudio.playsInline=true;fullAudio.src="https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/"+surah+".mp3";fullAudio.setAttribute("aria-label","Қироати пурраи сураи "+surahName);practice.append(audioTitle,surahLabel,verse,audio,verseStatus,repeat,source,fullTitle,fullAudio);const fullStatus=document.createElement("p");fullStatus.className="audio-note";fullStatus.setAttribute("aria-live","polite");fullStatus.textContent="Қироати пурраи сура низ онлайн аст.";fullAudio.addEventListener("error",()=>fullStatus.textContent="Аудиои пурраи сура ҳоло дастрас нест.");practice.appendChild(fullStatus);body.appendChild(practice);
   const q=document.createElement("h4");q.textContent=item.q;const options=document.createElement("div");options.className="course-options";const feedback=document.createElement("p");feedback.setAttribute("aria-live","polite");
   const complete=document.createElement("button");complete.type="button";complete.className="primary";complete.textContent=done.includes(current)?"✓ Дарс анҷом ёфтааст":"Дарсро анҷом додам";complete.disabled=done.includes(current);
   item.o.forEach((v,i)=>{const b=document.createElement("button");b.type="button";b.textContent=v;b.addEventListener("click",()=>{if(i===item.c){feedback.textContent="Дуруст. Акнун дарсро анҷом диҳед.";feedback.className="correct";complete.disabled=false;options.querySelectorAll("button").forEach(x=>x.disabled=true);}else{feedback.textContent="Боз кӯшиш кунед. Мисолро аз нав бинед.";feedback.className="incorrect";b.disabled=true;}});options.appendChild(b);});
