@@ -18,6 +18,8 @@ jobs:
         run: |
           node --check network.js
           node --check app.js
+          node --check memorization-data.js
+          node --check memorization.js
           node --check curriculum.js
           node --check features.js
           node --check prayer.js
@@ -30,12 +32,16 @@ jobs:
         run: node tests/curriculum.test.cjs
       - name: Test Quran surah section integrity
         run: node tests/surahs.test.cjs
+      - name: Test Tajik surah memorization section
+        run: node tests/memorization.test.cjs
       - name: Validate JSON metadata
         run: |
           python -m json.tool manifest.json > /dev/null
       - name: Check required app entry points
         run: |
           grep -q 'id="main"' index.html
+          grep -q 'memorization.js' index.html
+          grep -q 'memorization.js' sw.js
           grep -q 'id="sidebar"' index.html
           grep -q 'id="menuToggle"' index.html
           grep -q 'function render' app.js
