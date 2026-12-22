@@ -16,6 +16,7 @@ function renderFeature(key){
  const views={
  daily:()=>{const all=quran();if(!all.length)return shell("Ояти рӯз","Маълумоти сураҳо ҳоло бор нашудааст.","");const day=Math.floor(Date.now()/86400000);const s=all[(day*17)%all.length];const n=(day*31)%s.ayahs.length;return shell("Ояти рӯз","Ҳар рӯз як оят барои мутолиа ва тадаббур.",'<div class="daily-verse"><p class="quran-arabic" dir="rtl" lang="ar">'+esc(s.ayahs[n])+'</p><p class="notice">'+esc(s.tg)+' · сураи '+s.id+' · ояти '+(n+1)+'</p><button class="primary" data-open-daily="'+s.id+'" data-ayah="'+(n+1)+'">Кушодани сура</button></div><p class="source-credit">Матни арабӣ: Tanzil Project, Uthmani 1.1.</p>');},
  tasbih:()=>shell("Тасбеҳи электронӣ","Шумораи зикр дар ҳамин телефон нигоҳ дошта мешавад.",'<div class="tasbih-box"><div id="tasbihCount" class="tasbih-count">0</div><button id="tasbihTap" class="primary tasbih-tap">Зикр кардам</button><div class="surah-controls"><button id="tasbihMinus">− 1</button><button id="tasbihReset">Аз нав</button><button id="tasbih33">Ҳадаф 33</button><button id="tasbih99">Ҳадаф 99</button></div><p id="tasbihGoal" class="notice">Ҳадаф интихоб нашудааст.</p><p id="tasbihStatus" class="source-credit" role="status" aria-live="polite">Шумора дар ҳамин телефон нигоҳ дошта мешавад.</p></div>'),
+ qibla:()=>shell("Самти қибла","Самт аз ҷойгиршавии ҳозира ва қутбнамои дастгоҳ ҳисоб карда мешавад.",'<div class="qibla-box"><div class="qibla-compass" aria-label="Нишондиҳандаи самти қибла"><div class="qibla-compass-ring"><span class="qibla-north">Ш</span><span class="qibla-south">Ҷ</span><span class="qibla-east">Шр</span><span class="qibla-west">Ғр</span><div id="qiblaNeedle" class="qibla-needle"><span>▲</span></div><div class="qibla-center">К</div></div></div><p id="qiblaBearing" class="qibla-bearing">Самт ҳанӯз муайян нашудааст.</p><button id="qiblaStart" class="primary">Муайян кардани қибла</button><p id="qiblaStatus" class="notice" role="status" aria-live="polite">Барои ҳисоб ҷойгиршавӣ ва барои гардиши қутбнамо иҷозати дастгоҳ лозим аст. Саҳифаро тавассути HTTPS кушоед.</p><p class="source-credit">Ҳисоб аз координатаҳои Каъба анҷом дода мешавад. Қутбнамои телефон метавонад аз таъсири оҳан ва магнитҳо хато кунад; пеш аз намоз самтро бо нишонаи боэътимоди маҳаллӣ муқоиса кунед.</p></div>'),
  qsearch:()=>shell("Ҷустуҷӯи оятҳо","Ҷустуҷӯ дар матни арабии ҳамаи 114 сура. Барои ҷустуҷӯи маънои тоҷикӣ тарҷумаи сураро кушоед.",'<input id="quranSearchInput" class="search" type="search" placeholder="Калимаи арабиро ворид кунед…"><p id="quranSearchCount" class="notice">Калимаи арабиро ҷустуҷӯ кунед.</p><div id="quranSearchResults" class="surah-list"></div>'),
  adhkar:()=>shell("Дуо ва зикрҳои рӯзмарра","Маҷмӯаи Ҳиснул-муслим. Матни арабӣ ва истиноди манбаъ аз OpenDua бор карда мешаванд.",'<div class="surah-controls"><button class="bookmark" data-adhkar-load>Бор кардани рӯйхати зикрҳо</button></div><div id="adhkarStatus" class="notice">Барои гирифтани рӯйхати пурра интернет лозим аст. Матнҳои тасдиқнашуда илова карда намешаванд.</div><div id="adhkarList" class="surah-list"></div><div id="adhkarDetail"></div><p class="source-credit">'+esc(attribution)+' <a href="https://opendua.org/licence/data" target="_blank" rel="noopener">Иҷозатнома</a>.</p>')
  };
@@ -92,10 +93,51 @@ document.addEventListener("click",async e=>{
   updateGoal();const status=document.getElementById("tasbihStatus");
   if(status)status.textContent=saved?"Ҳадаф нигоҳ дошта шуд.":"Ҳадаф нигоҳ дошта нашуд — хотираи дастгоҳро санҷед.";
  }
+ if(e.target.closest("#qiblaStart"))startQibla();
  if(e.target.closest("[data-open-daily]")){const b=e.target.closest("[data-open-daily]");openSurahAtAyah(Number(b.dataset.openDaily),Number(b.dataset.ayah||1));}
  if(e.target.closest("[data-adhkar-load]"))loadAdhkar();
 });
 document.addEventListener("input",e=>{if(e.target.id==="quranSearchInput")searchQuran(e.target.value);});
+let qiblaBearingValue=null,qiblaOrientationHandler=null;
+function bearingToKaaba(lat,lon){
+ const rad=Math.PI/180,phi1=lat*rad,phi2=21.4225*rad,dl=(39.8262-lon)*rad;
+ const y=Math.sin(dl),x=Math.cos(phi1)*Math.tan(phi2)-Math.sin(phi1)*Math.cos(dl);
+ return (Math.atan2(y,x)/rad+360)%360;
+}
+function startQibla(){
+ const status=document.getElementById("qiblaStatus"),bearing=document.getElementById("qiblaBearing");
+ if(!status||!bearing)return;
+ if(!window.isSecureContext){status.textContent="Қутбнамо ва ҷойгиршавӣ танҳо дар пайвасти бехатари HTTPS кор мекунанд.";return;}
+ if(!navigator.geolocation){status.textContent="Ҷойгиршавии дастгоҳ дастгирӣ намешавад.";return;}
+ status.textContent="Ҷойгиршавии дастгоҳ муайян мешавад…";
+ navigator.geolocation.getCurrentPosition(pos=>{
+  qiblaBearingValue=bearingToKaaba(pos.coords.latitude,pos.coords.longitude);
+  bearing.textContent="Самти қибла нисбат ба шимоли ҳақиқӣ: "+Math.round(qiblaBearingValue)+"°";
+  status.textContent="Самти ҳисобшуда омода аст. Қутбнаморо фаъол кунед ва телефонро ҳамвор нигоҳ доред.";
+  const needle=document.getElementById("qiblaNeedle");if(needle)needle.style.transform="rotate("+qiblaBearingValue+"deg)";
+  enableQiblaCompass(status);
+ },err=>{
+  status.textContent=err.code===1?"Иҷозати ҷойгиршавӣ дода нашуд. Аз танзимоти браузер иҷозат диҳед.":err.code===2?"Ҷойгиршавӣ муайян нашуд. GPS ё интернетро фаъол кунед.":"Муайян кардани ҷойгиршавӣ вақтро гузашт; бори дигар кӯшиш кунед.";
+ },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+}
+async function enableQiblaCompass(status){
+ try{
+  if(typeof DeviceOrientationEvent==="undefined"){status.textContent+=" Қутбнамои рақамӣ дар ин дастгоҳ дастгирӣ намешавад; дараҷаи ҳисобшударо истифода баред.";return;}
+  if(typeof DeviceOrientationEvent.requestPermission==="function"){
+   const permission=await DeviceOrientationEvent.requestPermission();
+   if(permission!=="granted"){status.textContent+=" Иҷозати қутбнамо дода нашуд.";return;}
+  }
+  if(qiblaOrientationHandler)window.removeEventListener("deviceorientationabsolute",qiblaOrientationHandler);
+  qiblaOrientationHandler=e=>{
+   let heading=Number.isFinite(e.webkitCompassHeading)?e.webkitCompassHeading:(Number.isFinite(e.alpha)?(360-e.alpha)%360:null);
+   if(heading===null)return;
+   const needle=document.getElementById("qiblaNeedle");if(needle)needle.style.transform="rotate("+((qiblaBearingValue-heading+360)%360)+"deg)";
+   status.textContent="Қутбнамо фаъол аст. Телефонро ҳамвор нигоҳ доред ва аз ашёи оҳанӣ дур кунед.";
+  };
+  window.addEventListener("deviceorientationabsolute",qiblaOrientationHandler,true);
+  window.addEventListener("deviceorientation",qiblaOrientationHandler,true);
+ }catch(_){status.textContent+=" Иҷозати қутбнамо дастрас нашуд. Дараҷаи ҳисобшуда нишон дода шудааст.";}
+}
 async function getOpenDuaData(cacheKey,url){
  const cached=window.RQNetwork?.getPersistent?await window.RQNetwork.getPersistent(cacheKey):window.RQNetwork?.cacheGet(cacheKey);
  if(window.RQNetwork&&!window.RQNetwork.online()){
