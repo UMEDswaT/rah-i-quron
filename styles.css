@@ -79,3 +79,10 @@
 /* Ҷойи ояти интихобшуда аз натиҷаи ҷустуҷӯ ё ояти рӯз равшан нишон дода мешавад. */
 .quran-ayah.ayah-focus{outline:3px solid #b99a50;background:#fff8e5;box-shadow:0 0 0 5px rgba(185,154,80,.12)}
 @media(prefers-reduced-motion:reduce){.quran-ayah{scroll-behavior:auto}}
+
+
+/* Нишондиҳандаи пайвасти воқеии шабака ва ҳолати API. */
+.network-status{display:inline-flex;align-items:center;max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:auto;margin-right:8px;padding:5px 8px;border-radius:999px;background:#edf4ef;color:#075b46;font-size:10px;font-weight:700}
+.network-status[data-state="offline"],.network-status[data-state="error"]{background:#fff0e8;color:#9a431f}
+.network-status[data-state="checking"]{background:#f1f2ed;color:#65756d}
+@media(max-width:420px){.network-status{max-width:92px;font-size:9px;padding:4px 6px}.top-clock{margin-right:5px;font-size:12px}}
