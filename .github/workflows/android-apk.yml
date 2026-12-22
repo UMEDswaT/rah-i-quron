@@ -1,8 +1,6 @@
 name: Build Android APK
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -48,6 +46,7 @@ jobs:
         run: |
           node --check network.js
           node --check app.js
+          node --check curriculum.js
           node --check features.js
           node --check prayer.js
           node --check audio.js
@@ -63,7 +62,7 @@ jobs:
         run: |
           mkdir -p www assets
           cp logo.svg assets/logo.svg
-          cp index.html styles.css network.js app.js features.js prayer.js audio.js logo.svg surahs-data.js prayer-times.json manifest.json sw.js SOURCES.md QURAN_TEXT_NOTICE.md www/
+          cp index.html styles.css network.js app.js curriculum.js features.js prayer.js audio.js logo.svg surahs-data.js prayer-times.json manifest.json sw.js SOURCES.md QURAN_TEXT_NOTICE.md www/
 
       - name: Create Android project
         run: npx cap add android
