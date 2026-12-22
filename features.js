@@ -41,7 +41,7 @@ openSurah=function(id){
 
 const previousRender=window.render;
 if(typeof previousRender==="function"){
- window.render=function(key){if(["daily","adhkar","tasbih","qsearch"].includes(key))renderFeature(key);else previousRender(key);};
+ window.render=function(key){if(["daily","adhkar","tasbih","qsearch","qibla"].includes(key))renderFeature(key);else previousRender(key);};
 }
 // render() in the original classic script is a global lexical binding; replace it directly.
 try{const original=render;render=function(key){if(["daily","adhkar","tasbih","qsearch"].includes(key))renderFeature(key);else original(key);};}catch(_){}
@@ -127,7 +127,7 @@ async function enableQiblaCompass(status){
    const permission=await DeviceOrientationEvent.requestPermission();
    if(permission!=="granted"){status.textContent+=" Иҷозати қутбнамо дода нашуд.";return;}
   }
-  if(qiblaOrientationHandler)window.removeEventListener("deviceorientationabsolute",qiblaOrientationHandler);
+  if(qiblaOrientationHandler){window.removeEventListener("deviceorientationabsolute",qiblaOrientationHandler,true);window.removeEventListener("deviceorientation",qiblaOrientationHandler,true);}
   qiblaOrientationHandler=e=>{
    let heading=Number.isFinite(e.webkitCompassHeading)?e.webkitCompassHeading:(Number.isFinite(e.alpha)?(360-e.alpha)%360:null);
    if(heading===null)return;
