@@ -75,3 +75,7 @@
 [hidden]{display:none!important}
 
 .audio-panel{margin:18px 0;padding:16px;border:1px solid #d9e5df;border-radius:14px;background:#f8faf6}.audio-panel h3{margin:0 0 8px;color:#075b46}.audio-status{font-size:12px;line-height:1.6}.audio-panel audio{display:block;min-height:42px}
+
+/* Ҷойи ояти интихобшуда аз натиҷаи ҷустуҷӯ ё ояти рӯз равшан нишон дода мешавад. */
+.quran-ayah.ayah-focus{outline:3px solid #b99a50;background:#fff8e5;box-shadow:0 0 0 5px rgba(185,154,80,.12)}
+@media(prefers-reduced-motion:reduce){.quran-ayah{scroll-behavior:auto}}
