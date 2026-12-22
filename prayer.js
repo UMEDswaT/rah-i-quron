@@ -53,7 +53,7 @@ function parseOfficial(html){
  return parsed;
 }
 async function getRows(){
- const validate=parsed=>Array.isArray(parsed)&&parsed.length>=20&&parsed.every(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&[r.fajr,r.dhuhr,r.asr,r.maghrib,r.isha].every(t=>/^\\d{2}:\\d{2}$/.test(t)));
+ const validate=parsed=>Array.isArray(parsed)&&parsed.length>=20&&parsed.every(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&[r.fajr,r.dhuhr,r.asr,r.maghrib,r.isha].every(t=>/^\d{2}:\d{2}$/.test(t)));
  try{
   const remote=await fetch("https://raw.githubusercontent.com/UMEDswaT/rah-i-quron/main/prayer-times.json",{cache:"no-store"});
   if(!remote.ok)throw new Error("Prayer cache HTTP "+remote.status);
