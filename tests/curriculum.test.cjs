@@ -57,6 +57,10 @@ for (const [i, lesson] of lessons.entries()) {
   assert.ok(sampleWords.length >= 2, `Lesson ${i + 1} sample has readable Arabic text`);
   assert.ok(normalizedAyah.includes(sampleWords[0]) && normalizedAyah.includes(sampleWords[sampleWords.length - 1]),
     `Lesson ${i + 1} sample opening and closing words belong to its cited Quran ayah`);
+  if (i === 16) {
+    assert.ok(normalizedAyah.includes(normalize(lesson.a)),
+      "Short-surah practice text must match the ayah used by its audio");
+  }
 }
 
 const letters = alphabet.map(([letter]) => letter);
