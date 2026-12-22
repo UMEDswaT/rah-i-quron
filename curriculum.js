@@ -26,6 +26,7 @@ function read(){try{return [...new Set(JSON.parse(localStorage.getItem(KEY)||"[]
 function save(a){try{localStorage.setItem(KEY,JSON.stringify([...new Set(a)]));return true}catch(_){return false}}
 function nextUnlocked(done=read()){for(let i=0;i<lessons.length;i++){if(!done.includes(i))return i;}return lessons.length;}
 const letterAudio={
+ "ا":"https://www.imamfaisal.com/wp-content/uploads/tajwid_jawf2.mp3",
  "ب":"https://www.imamfaisal.com/wp-content/uploads/tajwid_baa.mp3",
  "ت":"https://www.imamfaisal.com/wp-content/uploads/tajwid_taa.mp3",
  "ث":"https://www.imamfaisal.com/wp-content/uploads/tajwid_thaa.mp3",
@@ -58,20 +59,28 @@ function speakArabic(text){
  const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>/^ar([_-]|$)/i.test(v.lang));if(voice)utterance.voice=voice;
  window.speechSynthesis.speak(utterance);
 }
+const letterResources={
+ "ه":"https://www.quranmyway.com/makharij-al-huruf-%D8%B9-%D8%AD-%D8%AE/",
+ "ح":"https://www.quranmyway.com/makharij-al-huruf-%D8%B9-%D8%AD-%D8%AE/",
+ "ع":"https://www.quranmyway.com/makharij-al-huruf-%D8%B9-%D8%AD-%D8%AE/",
+ "ذ":"https://imamfaisal.com/articulation/"
+};
 function playLetter(letter,name,button){
  if(activeLetterAudio){activeLetterAudio.pause();activeLetterAudio=null;}
  if(window.speechSynthesis)window.speechSynthesis.cancel();
+ const label=button.querySelector("small");
  const url=letterAudio[letter];
  if(url){
   const audio=new Audio(url);activeLetterAudio=audio;
-  const label=button.querySelector("small");label.textContent="Бор мешавад…";
+  label.textContent="Бор мешавад…";
   audio.addEventListener("playing",()=>label.textContent="Қироат мешавад…",{once:true});
   audio.addEventListener("ended",()=>{label.textContent="Такрор кун";activeLetterAudio=null;});
-  audio.addEventListener("error",()=>{label.textContent="Номи ҳарфро бишнав";activeLetterAudio=null;speakArabic(name);},{once:true});
-  audio.play().catch(()=>{label.textContent="Номи ҳарфро бишнав";activeLetterAudio=null;speakArabic(name);});
+  audio.addEventListener("error",()=>{label.textContent="Манбаи дарси махраҷ";activeLetterAudio=null;},{once:true});
+  audio.play().catch(()=>{label.textContent="Манбаи дарси махраҷ";activeLetterAudio=null;});
  }else{
-  const label=button.querySelector("small");label.textContent="Номи ҳарф (овози дастгоҳ)";
-  speakArabic(name);
+  label.textContent="Дарси махраҷро кушо";
+  const resource=letterResources[letter]||"https://imamfaisal.com/articulation/";
+  window.open(resource,"_blank","noopener,noreferrer");
  }
 }
 function addCourse(){
@@ -95,7 +104,7 @@ function addCourse(){
    const grid=document.createElement("div");grid.className="letter-sound-grid";
    item.letters.forEach(([letter,name])=>{const b=document.createElement("button");b.type="button";b.className="letter-sound";b.innerHTML='<span lang="ar" dir="rtl"></span><small>Гӯш кун</small>';b.querySelector("span").textContent=letter;b.setAttribute("aria-label","Овози номи ҳарфи "+letter);b.addEventListener("click",()=>playLetter(letter,name,b));grid.appendChild(b);});
    body.append(soundTitle,grid);
-   const voiceNote=document.createElement("p");voiceNote.className="audio-note";voiceNote.textContent="Барои ҳарфҳои дорои сабти омӯзгорӣ аудиои махраҷ пахш мешавад. Дар ҳарфҳои дигар овози дастгоҳ танҳо номи ҳарфро мехонад; ин ҷойгузини талаффузи устоди таҷвид нест.";body.appendChild(voiceNote);const soundLink=document.createElement("a");soundLink.href="https://imamfaisal.com/articulation/";soundLink.target="_blank";soundLink.rel="noopener noreferrer";soundLink.className="letter-audio-source";soundLink.textContent="Манбаи сабтҳои омӯзгории махраҷи ҳарфҳо";body.appendChild(soundLink);
+   const voiceNote=document.createElement("p");voiceNote.className="audio-note";voiceNote.textContent="Сабти мустақими махраҷ барои ҳарфҳои дорои аудио пахш мешавад. Барои ҳарфҳои бе сабти мустақим манбаи дарси махраҷ кушода мешавад; овози сунъии телефон ҳамчун талаффузи дуруст истифода намешавад.";body.appendChild(voiceNote);const soundLink=document.createElement("a");soundLink.href="https://imamfaisal.com/articulation/";soundLink.target="_blank";soundLink.rel="noopener noreferrer";soundLink.className="letter-audio-source";soundLink.textContent="Манбаи сабтҳои омӯзгории махраҷи ҳарфҳо";body.appendChild(soundLink);
   }
   const [surah,ayah,global,text, surahName]=item.ref;
   const practice=document.createElement("section");practice.className="lesson-audio";
