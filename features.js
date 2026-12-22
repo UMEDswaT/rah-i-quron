@@ -121,23 +121,25 @@ function startQibla(){
  if(!window.isSecureContext){status.textContent="Қутбнамо ва ҷойгиршавӣ танҳо дар пайвасти бехатари HTTPS кор мекунанд.";return;}
  if(!navigator.geolocation){status.textContent="Ҷойгиршавии дастгоҳ дастгирӣ намешавад.";return;}
  status.textContent="Ҷойгиршавии дастгоҳ муайян мешавад…";
+ let sensorPermission=Promise.resolve("granted");
+ if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){
+  try{sensorPermission=DeviceOrientationEvent.requestPermission().catch(()=> "denied");}catch(_){sensorPermission=Promise.resolve("denied");}
+ }
  navigator.geolocation.getCurrentPosition(pos=>{
   qiblaBearingValue=bearingToKaaba(pos.coords.latitude,pos.coords.longitude);
   bearing.textContent="Самти қибла нисбат ба шимоли ҳақиқӣ: "+Math.round(qiblaBearingValue)+"°";
   status.textContent="Самти ҳисобшуда омода аст. Қутбнаморо фаъол кунед ва телефонро ҳамвор нигоҳ доред.";
   const needle=document.getElementById("qiblaNeedle");if(needle)needle.style.transform="rotate("+qiblaBearingValue+"deg)";
-  enableQiblaCompass(status);
+  enableQiblaCompass(status,sensorPermission);
  },err=>{
   status.textContent=err.code===1?"Иҷозати ҷойгиршавӣ дода нашуд. Аз танзимоти браузер иҷозат диҳед.":err.code===2?"Ҷойгиршавӣ муайян нашуд. GPS ё интернетро фаъол кунед.":"Муайян кардани ҷойгиршавӣ вақтро гузашт; бори дигар кӯшиш кунед.";
  },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 }
-async function enableQiblaCompass(status){
+async function enableQiblaCompass(status,sensorPermission){
  try{
   if(typeof DeviceOrientationEvent==="undefined"){status.textContent+=" Қутбнамои рақамӣ дар ин дастгоҳ дастгирӣ намешавад; дараҷаи ҳисобшударо истифода баред.";return;}
-  if(typeof DeviceOrientationEvent.requestPermission==="function"){
-   const permission=await DeviceOrientationEvent.requestPermission();
-   if(permission!=="granted"){status.textContent+=" Иҷозати қутбнамо дода нашуд.";return;}
-  }
+  const permission=await sensorPermission;
+  if(permission!=="granted"){status.textContent+=" Иҷозати қутбнамо дода нашуд.";return;}
   if(qiblaOrientationHandler){window.removeEventListener("deviceorientationabsolute",qiblaOrientationHandler,true);window.removeEventListener("deviceorientation",qiblaOrientationHandler,true);}
   qiblaOrientationHandler=e=>{
    let heading=Number.isFinite(e.webkitCompassHeading)?e.webkitCompassHeading:(Number.isFinite(e.alpha)?(360-e.alpha)%360:null);
