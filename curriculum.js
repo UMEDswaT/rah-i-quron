@@ -29,6 +29,7 @@ const letterAudio={
  "ب":"https://www.imamfaisal.com/wp-content/uploads/tajwid_baa.mp3",
  "ت":"https://www.imamfaisal.com/wp-content/uploads/tajwid_taa.mp3",
  "ث":"https://www.imamfaisal.com/wp-content/uploads/tajwid_thaa.mp3",
+ "د":"https://www.imamfaisal.com/wp-content/uploads/tajwid_daal.mp3",
  "ج":"https://www.imamfaisal.com/wp-content/uploads/tajwid_jeem1.mp3",
  "خ":"https://www.imamfaisal.com/wp-content/uploads/letter_khaa.mp3",
  "ر":"https://www.imamfaisal.com/wp-content/uploads/tajwid_raa.mp3",
@@ -90,7 +91,7 @@ function addCourse(){
   const tip=document.createElement("div");tip.className="notice";tip.textContent="Машқ: "+item.tip;
   body.append(title,group,p,sample,tip);
   if(item.letters&&item.letters.length){
-   const soundTitle=document.createElement("h4");soundTitle.textContent="Овози номи ҳарфҳоро бишнав";
+   const soundTitle=document.createElement("h4");soundTitle.textContent="Талаффуз ва махраҷи ҳарфҳоро бишнав";
    const grid=document.createElement("div");grid.className="letter-sound-grid";
    item.letters.forEach(([letter,name])=>{const b=document.createElement("button");b.type="button";b.className="letter-sound";b.innerHTML='<span lang="ar" dir="rtl"></span><small>Гӯш кун</small>';b.querySelector("span").textContent=letter;b.setAttribute("aria-label","Овози номи ҳарфи "+letter);b.addEventListener("click",()=>playLetter(letter,name,b));grid.appendChild(b);});
    body.append(soundTitle,grid);
