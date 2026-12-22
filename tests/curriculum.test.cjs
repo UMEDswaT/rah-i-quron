@@ -48,7 +48,7 @@ for (const [i, lesson] of lessons.entries()) {
   assert.equal(globalId, expectedGlobal, `Lesson ${i + 1} has the correct global audio index`);
 
   const normalize = value => value.normalize("NFD")
-    .replace(/\\p{M}/gu, "")
+    .replace(/\p{M}/gu, "")
     .replace(/[ٱأإآ]/g, "ا")
     .replace(/ى/g, "ي")
     .replace(/[^ء-ي]/g, "");
