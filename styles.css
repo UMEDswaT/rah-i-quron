@@ -98,3 +98,22 @@
 .course-panel .correct{color:#087443;font-weight:600}.course-panel .incorrect{color:#a33b2e}
 .course-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:18px}
 .course-index button{text-align:left;font-size:.9rem}
+
+/* Дарсҳои содда, садо ва машқи оят */
+.course-intro,.course-explain{line-height:1.8}
+.course-group{display:block;color:#8a7547;font-weight:700;margin:4px 0 10px}
+.course-index-title{font-weight:800;color:#075b46;margin-top:20px}
+.letter-sound-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin:12px 0}
+.course-panel .letter-sound{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 5px;background:#f6f8f3}
+.letter-sound span{font:30px Amiri,serif;color:#075b46}
+.letter-sound small{font-size:10px;color:#64756d}
+.audio-note{display:block;color:#68766f;font-size:11px;line-height:1.6;margin:9px 0}
+.lesson-audio{margin:18px 0;padding:15px;border:1px solid #dce7df;border-radius:12px;background:#f8faf6}
+.lesson-audio h4{margin:0 0 7px;color:#075b46}
+.lesson-audio p{margin:7px 0}
+.lesson-verse{font-size:1.7rem!important;background:#fff!important}
+.lesson-audio audio{width:100%;min-height:42px;margin:8px 0}
+.course-panel .repeat-audio{display:block;margin:8px 0;background:#edf4ef;color:#075b46}
+.course-index button.is-current{border-color:#075b46;background:#edf4ef;font-weight:800}
+.course-index button.is-done::after{content:" ✓";color:#087443;font-weight:800}
+.course-panel .course-options button{min-width:90px}
