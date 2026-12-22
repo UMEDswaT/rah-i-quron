@@ -62,10 +62,10 @@
       }
       status.textContent = "Ҷараёни пурра дастрас нест; манбаи эҳтиётӣ санҷида мешавад…";
       try{
-        const response = await fetch("https://api.alquran.cloud/v1/surah/" + surahId + "/ar.alafasy", {
+        const response = await (window.RQNetwork ? window.RQNetwork.fetchResponse("https://api.alquran.cloud/v1/surah/" + surahId + "/ar.alafasy", {
           headers: { "Accept": "application/json" },
-          cache: "no-store"
-        });
+          cache: "no-store", timeout: 14000, retries: 1
+        }) : fetch("https://api.alquran.cloud/v1/surah/" + surahId + "/ar.alafasy", { headers: { "Accept": "application/json" }, cache: "no-store" }));
         if(!response.ok) throw new Error("HTTP " + response.status);
         const payload = await response.json();
         const ayahs = payload && payload.data && payload.data.ayahs;
