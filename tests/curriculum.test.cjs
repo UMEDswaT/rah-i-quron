@@ -49,7 +49,7 @@ for (const [i, lesson] of lessons.entries()) {
 
   const normalize = value => value.replace(/ٰ/g, "ا").normalize("NFD")
     .replace(/\p{M}/gu, "")
-    .replace(/[ٱأإآ]/g, "ا")
+    .replace(/[ءٱأإآ]/g, "ا").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
     .replace(/ى/g, "ي")
     .replace(/[^ء-ي]/g, "");
   assert.ok(normalize(surah.ayahs[ayahId - 1]).includes(normalize(sample)),
