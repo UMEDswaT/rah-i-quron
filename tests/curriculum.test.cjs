@@ -53,7 +53,7 @@ for (const [i, lesson] of lessons.entries()) {
     .replace(/ى/g, "ي")
     .replace(/[^ء-ي]/g, "");
   const normalizedAyah = normalize(surah.ayahs[ayahId - 1]);
-  const sampleWords = normalize(sample).match(/[ء-ي]+/g) || [];
+  const sampleWords = sample.trim().split(/\s+/).map(normalize).filter(Boolean);
   assert.ok(sampleWords.length >= 2, `Lesson ${i + 1} sample has readable Arabic text`);
   assert.ok(normalizedAyah.includes(sampleWords[0]) && normalizedAyah.includes(sampleWords[sampleWords.length - 1]),
     `Lesson ${i + 1} sample opening and closing words belong to its cited Quran ayah`);
