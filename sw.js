@@ -8,7 +8,7 @@ const ASSETS = [
   "./network.js",
   "./features.js",
   "./prayer.js",
-  "./audio.js",
+  "./audio.js",\n  "./navigation.js",\n  "./hadiths.js",
   "./prayer-times.json",
   "./logo.svg",
   "./icon.svg",
