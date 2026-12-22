@@ -34,6 +34,12 @@ jobs:
         run: node tests/surahs.test.cjs
       - name: Test Tajik surah memorization section
         run: node tests/memorization.test.cjs
+      - name: Test Wudu and Namaz guides
+        run: node tests/wudu.test.cjs
+      - name: Test Tasbih and learning progress
+        run: node tests/features.test.cjs
+      - name: Test Qibla compass
+        run: node tests/qibla.test.cjs
       - name: Validate JSON metadata
         run: |
           python -m json.tool manifest.json > /dev/null
