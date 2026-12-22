@@ -84,7 +84,7 @@ async function loadAdhkar(){
  const status=document.getElementById("adhkarStatus"),list=document.getElementById("adhkarList");if(!status||!list)return;
  status.textContent="Рӯйхат бор мешавад…";list.replaceChildren();
  try{
-  const response=await fetch("https://api.opendua.org/v2/collections/hisn-al-muslim/chapters",{headers:{Accept:"application/json"}});
+  const response=await (window.RQNetwork?window.RQNetwork.fetchResponse("https://api.opendua.org/v2/collections/hisn-al-muslim/chapters",{headers:{Accept:"application/json"},timeout:14000,retries:1}):fetch("https://api.opendua.org/v2/collections/hisn-al-muslim/chapters",{headers:{Accept:"application/json"}}));
   if(!response.ok)throw new Error("Манбаи OpenDua ҷавоби дуруст надод ("+response.status+").");
   const payload=await response.json();const chapters=Array.isArray(payload)?payload:(payload.chapters||payload.data?.chapters||payload.data||[]);
   if(!Array.isArray(chapters)||!chapters.length)throw new Error("Шакли маълумоти боби зикрҳо тасдиқ нашуд.");
@@ -95,7 +95,7 @@ async function loadAdhkar(){
 async function loadChapter(ch){
  const detail=document.getElementById("adhkarDetail");if(!detail)return;detail.textContent="Матни боб бор мешавад…";
  try{
-  const id=encodeURIComponent(ch.id);const response=await fetch("https://api.opendua.org/v2/collections/hisn-al-muslim/chapters/"+id+"/entries",{headers:{Accept:"application/json"}});
+  const id=encodeURIComponent(ch.id);const response=await (window.RQNetwork?window.RQNetwork.fetchResponse("https://api.opendua.org/v2/collections/hisn-al-muslim/chapters/"+id+"/entries",{headers:{Accept:"application/json"},timeout:14000,retries:1}):fetch("https://api.opendua.org/v2/collections/hisn-al-muslim/chapters/"+id+"/entries",{headers:{Accept:"application/json"}}));
   if(!response.ok)throw new Error("Ҷавоби сервер: "+response.status);
   const payload=await response.json();const entries=Array.isArray(payload)?payload:(payload.entries||payload.data?.entries||payload.data||payload.result||[]);
   detail.replaceChildren();const h=document.createElement("h2");h.textContent=ch.title||"Зикрҳо";detail.appendChild(h);
@@ -107,7 +107,7 @@ async function loadEntry(entry){
  const detail=document.getElementById("adhkarDetail");if(!detail||!entry.id)return;
  detail.textContent="Дуо бор мешавад…";
  try{
-  const response=await fetch("https://api.opendua.org/v2/entries/"+encodeURIComponent(entry.id),{headers:{Accept:"application/json"}});
+  const response=await (window.RQNetwork?window.RQNetwork.fetchResponse("https://api.opendua.org/v2/entries/"+encodeURIComponent(entry.id),{headers:{Accept:"application/json"},timeout:14000,retries:1}):fetch("https://api.opendua.org/v2/entries/"+encodeURIComponent(entry.id),{headers:{Accept:"application/json"}}));
   if(!response.ok)throw new Error("Ҷавоби сервер: "+response.status);
   const data=await response.json();const root=data.entry||data.data||data;
   const blocks=[],recordings=[];function walk(x){if(!x||typeof x!=="object")return;if(Array.isArray(x)){x.forEach(walk);return;}if(x.dua&&x.dua.arabic)blocks.push(x.dua);if(Array.isArray(x.recordings))recordings.push(...x.recordings);for(const [k,v] of Object.entries(x))if(k!=="dua"&&k!=="recordings")walk(v);}
