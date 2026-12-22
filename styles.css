@@ -117,3 +117,5 @@
 .course-index button.is-current{border-color:#075b46;background:#edf4ef;font-weight:800}
 .course-index button.is-done::after{content:" ✓";color:#087443;font-weight:800}
 .course-panel .course-options button{min-width:90px}
+
+.letter-audio-source{display:inline-block;margin:4px 0 12px;color:#075b46;font-size:12px;font-weight:700;text-underline-offset:3px}
