@@ -286,93 +286,92 @@ document.addEventListener("input",e=>{if(e.target.id==="surahSearch")drawSurahLi
 })();
 
 
-// Тарҷумаи тоҷикӣ аз API-и расмии QuranEnc.
-// Матни арабӣ бетағйир мемонад; тарҷума дар сатри алоҳида нишон дода мешавад.
+// Тарҷумаи тоҷикӣ аз QuranEnc бо кэши офлайн ва навсозии бехатар.
 (function(){
+ "use strict";
  const API_ROOT="https://quranenc.com/api/v1";
  const TRANSLATION_KEY="tajik_arifi";
  const SOURCE_URL="https://quranenc.com/tg/browse/tajik_arifi";
+ const net=window.RQNetwork;
+ const DAY=24*60*60*1000;
  function findArray(payload){
   if(Array.isArray(payload))return payload;
   if(!payload||typeof payload!=="object")return null;
   for(const key of ["result","data","translations","verses","ayahs"]){
    const value=payload[key];
    if(Array.isArray(value))return value;
-   if(value&&typeof value==="object"){
-    for(const nested of ["data","result","translations","verses"])if(Array.isArray(value[nested]))return value[nested];
-   }
+   if(value&&typeof value==="object")for(const nested of ["data","result","translations","verses"])if(Array.isArray(value[nested]))return value[nested];
   }
   return null;
  }
- function makeText(tag,className,value){
-  const node=document.createElement(tag);
-  if(className)node.className=className;
-  node.textContent=value==null?"":String(value);
-  return node;
+ function makeText(tag,className,value){const node=document.createElement(tag);if(className)node.className=className;node.textContent=value==null?"":String(value);return node;}
+ function cacheGet(key,maxAge){return net?net.cacheGet(key,maxAge):null;}
+ function cacheSet(key,data){return net?net.cacheSet(key,data):false;}
+ async function requestJson(url){
+  if(net)return net.fetchJson(url,{headers:{Accept:"application/json"},timeout:14000,retries:1});
+  const response=await fetch(url,{headers:{Accept:"application/json"}});if(!response.ok)throw new Error("HTTP "+response.status);return response.json();
+ }
+ function renderCached(data,container,metadata,offline){
+  container.replaceChildren();
+  container.appendChild(makeText("p","translation-source","Тарҷумаи маъноҳо: "+(metadata.title||"Маркази тарҷумаи Руввод")+" · версияи "+metadata.version+". Манбаъ: QuranEnc.com."+ (offline?" · аз хотираи телефон":"")));
+  data.forEach(item=>{
+   const row=makeText("div","translation-ayah","");
+   row.append(makeText("strong","translation-number","Ояти "+item.aya),makeText("p","translation-text",item.translation));
+   if(typeof item.footnotes==="string"&&item.footnotes.trim())row.appendChild(makeText("p","translation-footnote","Эзоҳ: "+item.footnotes));
+   container.appendChild(row);
+  });
+  const source=document.createElement("a");source.href=SOURCE_URL;source.target="_blank";source.rel="noopener noreferrer";source.textContent="Саҳифаи аслии тарҷума дар QuranEnc";container.appendChild(source);
  }
  async function loadTranslation(surahId,container,button){
   button.disabled=true;
-  button.textContent="Тарҷума бор мешавад…";
-  container.textContent="Дархост ба манбаи QuranEnc фиристода шуд…";
+  const cacheKey="translation:"+surahId;
+  const cached=cacheGet(cacheKey);
+  const cachedMeta=cacheGet("translation-meta",7*DAY);
+  if(cached&&cached.verses&&cached.metadata){
+   renderCached(cached.verses,container,cached.metadata,!net||!net.online());
+   button.textContent="✓ Аз хотира нишон дода шуд";
+  }else{
+   container.textContent="Тарҷума аз QuranEnc бор мешавад…";
+   button.textContent="Тарҷума бор мешавад…";
+  }
+  if(net&&!net.online()){
+   if(!cached){container.textContent="Интернет нест ва тарҷумаи ин сура ҳанӯз дар телефон нигоҳ дошта нашудааст. Ҳангоми пайваст шудан дубора кӯшиш кунед.";}
+   button.textContent=cached?"✓ Тарҷумаи офлайн":"Такроран бор кардан";
+   button.disabled=false;return;
+  }
   try{
-   const urls=[
-    API_ROOT+"/translations/list/tg/?localization=tg",
-    API_ROOT+"/translation/sura/"+TRANSLATION_KEY+"/"+surahId
-   ];
-   const responses=await Promise.all(urls.map(url=>fetch(url,{headers:{Accept:"application/json"}})));
-   if(responses.some(response=>!response.ok))throw new Error("Ҷавоби манбаи QuranEnc дастрас нест.");
-   const payloads=await Promise.all(responses.map(response=>response.json()));
-   const metadataList=findArray(payloads[0]);
-   const metadata=(metadataList||[]).find(item=>item&&item.key===TRANSLATION_KEY);
-   if(!metadata||!metadata.version)throw new Error("Версияи тарҷума аз маълумоти расмӣ тасдиқ нашуд.");
-   const verses=findArray(payloads[1]);
+   const metaPromise=cachedMeta?Promise.resolve(cachedMeta):requestJson(API_ROOT+"/translations/list/tg/?localization=tg");
+   const surahPromise=requestJson(API_ROOT+"/translation/sura/"+TRANSLATION_KEY+"/"+surahId);
+   const [metaPayload,surahPayload]=await Promise.all([metaPromise,surahPromise]);
+   const metadataList=findArray(metaPayload);
+   const metadata=cachedMeta||((metadataList||[]).find(item=>item&&item.key===TRANSLATION_KEY));
+   if(!metadata||!metadata.version)throw new Error("Версияи тарҷума аз манбаи расмӣ тасдиқ нашуд.");
+   const verses=findArray(surahPayload);
    const surah=(window.QURAN_SHORT_SURAHS||[]).find(item=>item.id===Number(surahId));
    if(!surah||!verses||verses.length!==surah.ayahs.length)throw new Error("Шумораи оятҳои тарҷума бо матни арабӣ мувофиқат накард; барои пешгирии иштибоҳ тарҷума нишон дода нашуд.");
    const normalized=verses.slice().sort((a,b)=>Number(a.aya)-Number(b.aya));
-   for(let i=0;i<normalized.length;i++){
-    if(Number(normalized[i].aya)!==i+1||typeof normalized[i].translation!=="string"||!normalized[i].translation.trim()){
-     throw new Error("Рақам ё матни яке аз оятҳои тарҷума нодуруст аст; тарҷума нишон дода нашуд.");
-    }
-   }
-   container.replaceChildren();
-   const attribution=makeText("p","translation-source","Тарҷумаи маъноҳо: "+(metadata.title||"Маркази тарҷумаи Руввод")+" · версияи "+metadata.version+". Манбаъ: QuranEnc.com.");
-   container.appendChild(attribution);
-   normalized.forEach(item=>{
-    const row=makeText("div","translation-ayah","");
-    const number=makeText("strong","translation-number","Ояти "+item.aya);
-    const meaning=makeText("p","translation-text",item.translation);
-    row.append(number,meaning);
-    if(typeof item.footnotes==="string"&&item.footnotes.trim())row.appendChild(makeText("p","translation-footnote","Эзоҳ: "+item.footnotes));
-    container.appendChild(row);
-   });
-   const source=document.createElement("a");
-   source.href=SOURCE_URL;source.target="_blank";source.rel="noopener noreferrer";
-   source.textContent="Саҳифаи аслии тарҷума дар QuranEnc";
-   container.appendChild(source);
-   button.textContent="✓ Тарҷума нишон дода шуд";
+   for(let i=0;i<normalized.length;i++)if(Number(normalized[i].aya)!==i+1||typeof normalized[i].translation!=="string"||!normalized[i].translation.trim())throw new Error("Рақам ё матни яке аз оятҳои тарҷума нодуруст аст; тарҷума нишон дода нашуд.");
+   cacheSet("translation-meta",metadata);
+   cacheSet(cacheKey,{metadata,verses:normalized});
+   renderCached(normalized,container,metadata,false);
+   button.textContent="✓ Тарҷума бор ва нигоҳ дошта шуд";
   }catch(error){
-   container.textContent=(error&&error.message?error.message:"Хатои номаълум.")+" Матни арабӣ тағйир дода нашудааст. Метавонед тарҷумаро мустақиман дар QuranEnc бинед: "+SOURCE_URL;
-   button.textContent="Такроран бор кардан";
-  }finally{
-   button.disabled=false;
-  }
+   if(cached){renderCached(cached.verses,container,cached.metadata,true);button.textContent="✓ Нусхаи нигоҳдошташуда · интернет хато дод";}
+   else{container.textContent=(error&&error.message?error.message:"Хатои номаълум.")+" Матни арабӣ тағйир дода нашудааст. Саҳифаи аслӣ: "+SOURCE_URL;button.textContent="Такроран бор кардан";}
+  }finally{button.disabled=false;}
  }
  const originalOpenSurah=openSurah;
  openSurah=function(id){
   originalOpenSurah(id);
   const detail=document.getElementById("surahContent");
   if(!detail||detail.querySelector("[data-tajik-translation]"))return;
-  const section=document.createElement("section");
-  section.className="translation-panel";
-  section.dataset.tajikTranslation="true";
+  const section=document.createElement("section");section.className="translation-panel";section.dataset.tajikTranslation="true";
   section.appendChild(makeText("h3","","Тарҷумаи маъноҳо ба тоҷикӣ"));
-  section.appendChild(makeText("p","notice","Тарҷума аз QuranEnc гирифта мешавад ва аз матни арабии Қуръон ҷудо нишон дода мешавад."));
-  const button=document.createElement("button");
-  button.type="button";button.className="bookmark";button.textContent="Намоиши тарҷумаи тоҷикӣ";
+  section.appendChild(makeText("p","notice","Тарҷума аз QuranEnc гирифта мешавад. Агар як бор бор шавад, дар телефон нигоҳ дошта мешавад ва баъд бе интернет низ кушода мешавад."));
+  const button=document.createElement("button");button.type="button";button.className="bookmark";button.textContent="Намоиши тарҷумаи тоҷикӣ";
   const output=document.createElement("div");output.className="translation-output";
   button.addEventListener("click",()=>loadTranslation(Number(id),output,button));
   section.append(button,output);
-  const verses=detail.querySelector(".quran-verses");
-  if(verses)verses.after(section);else detail.appendChild(section);
+  const verses=detail.querySelector(".quran-verses");if(verses)verses.after(section);else detail.appendChild(section);
  };
 })();
