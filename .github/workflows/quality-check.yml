@@ -21,7 +21,7 @@ jobs:
           node --check curriculum.js
           node --check features.js
           node --check prayer.js
-          node --check audio.js
+          node --check audio.js\n          node --check navigation.js\n          node --check hadiths.js
           node --check sw.js
           node --check surahs-data.js
       - name: Validate JSON metadata
@@ -43,7 +43,7 @@ jobs:
           grep -q 'network.js' sw.js
           grep -q 'audio.js' index.html
           grep -q 'audio.js' .github/workflows/android-apk.yml
-          grep -q 'audio.js' sw.js
+          grep -q 'audio.js' sw.js\n          grep -q 'navigation.js' sw.js\n          grep -q 'hadiths.js' sw.js
           grep -q 'Гӯш кун ва аз рӯйи сура бихон' curriculum.js
           grep -q 'speechSynthesis' curriculum.js
           grep -q 'function normalizeArabic' features.js
