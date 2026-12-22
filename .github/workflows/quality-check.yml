@@ -16,7 +16,7 @@ jobs:
           node-version: 20
       - name: Check JavaScript syntax
         run: |
-          node --check app.js
+          node --check network.js\n          node --check app.js
           node --check features.js
           node --check prayer.js
           node --check audio.js
@@ -31,7 +31,7 @@ jobs:
           grep -q 'id="sidebar"' index.html
           grep -q 'id="menuToggle"' index.html
           grep -q 'function render' app.js
-          grep -q 'audio.js' index.html
+          grep -q 'network.js' index.html\n          grep -q 'network.js' sw.js\n          grep -q 'audio.js' index.html
           grep -q 'audio.js' .github/workflows/android-apk.yml
           grep -q 'audio.js' sw.js
           grep -q 'function normalizeArabic' features.js
