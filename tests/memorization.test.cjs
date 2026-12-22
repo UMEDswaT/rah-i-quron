@@ -3,9 +3,9 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("nod
 const sandbox={window:{}};vm.runInNewContext(fs.readFileSync("surahs-data.js","utf8"),sandbox);
 vm.runInNewContext(fs.readFileSync("memorization-data.js","utf8"),sandbox);
 const data=sandbox.window.QURAN_MEMORIZATION,surahs=sandbox.window.QURAN_SHORT_SURAHS;
-assert.equal(data.length,5,"Five starter surahs must be available");
-assert.deepEqual(Array.from(data,x=>x.id),[1,108,112,113,114]);
+assert.equal(data.length,7,"Seven starter surahs must be available");
+assert.deepEqual(Array.from(data,x=>x.id),[1,105,106,108,112,113,114]);
 for(const item of data){const s=surahs.find(x=>x.id===item.id);assert.ok(s);assert.equal(item.ayahs.length,s.ayahs.length,"Tajik transcription must match Arabic ayah count for surah "+item.id);for(const line of item.ayahs){assert.ok(typeof line==="string"&&line.trim());assert.match(line,/[А-Яа-яҒғӢӣҚқӮӯҲҳҶҷӢӣ]/,"Transcription must use Tajik Cyrillic");}}
 const app=fs.readFileSync("memorization.js","utf8"),nav=fs.readFileSync("navigation.js","utf8");
 assert.match(app,/data-memorize-open/);assert.match(app,/data-toggle-transcription/);assert.match(app,/data-memorize-done/);assert.match(app,/audio-surah\/128\/ar\.alafasy/);assert.match(nav,/"memorize"/);
-console.log("Memorization tests passed: five surahs, Arabic/Tajik ayah counts, Tajik Cyrillic, audio, reveal/hide, and progress controls.");
+console.log("Memorization tests passed: seven surahs, Arabic/Tajik ayah counts, Tajik Cyrillic, audio, reveal/hide, and progress controls.");
