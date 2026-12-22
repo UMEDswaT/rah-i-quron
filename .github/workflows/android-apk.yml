@@ -46,7 +46,8 @@ jobs:
 
       - name: Validate Quran data and JavaScript
         run: |
-          node --check network.js\n          node --check app.js
+          node --check network.js
+          node --check app.js
           node --check features.js
           node --check prayer.js
           node --check audio.js
