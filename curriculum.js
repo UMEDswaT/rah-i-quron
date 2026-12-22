@@ -31,7 +31,6 @@ const letterAudio={
  "ج":"https://www.imamfaisal.com/wp-content/uploads/tajwid_jeem1.mp3",
  "خ":"https://www.imamfaisal.com/wp-content/uploads/tajwid_khaa.mp3",
  "د":"https://www.imamfaisal.com/wp-content/uploads/tajwid_daal.mp3",
- "ذ":"https://www.imamfaisal.com/wp-content/uploads/tajwid_dhaal.mp3",
  "ر":"https://www.imamfaisal.com/wp-content/uploads/tajwid_raa.mp3",
  "ز":"https://www.imamfaisal.com/wp-content/uploads/tajwid_zaa.mp3",
  "س":"https://www.imamfaisal.com/wp-content/uploads/tajwid_seen.mp3",
