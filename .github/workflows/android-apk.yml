@@ -49,7 +49,9 @@ jobs:
           node --check curriculum.js
           node --check features.js
           node --check prayer.js
-          node --check audio.js\n          node --check navigation.js\n          node --check hadiths.js
+          node --check audio.js
+          node --check navigation.js
+          node --check hadiths.js
           node --check sw.js
           python -m py_compile scripts/update_prayer_times.py
           python -c 'import json,re; p=json.load(open("prayer-times.json", encoding="utf-8")); assert p["city"]=="Душанбе" and len(p["data"])==31 and all(re.fullmatch(r"\d{2}:\d{2}",r[k]) for r in p["data"] for k in ("fajr","dhuhr","asr","maghrib","isha")); print("Validated official prayer timetable")'
