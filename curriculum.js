@@ -52,13 +52,6 @@ const letterAudio={
  "ي":"https://www.imamfaisal.com/wp-content/uploads/tajwid_yaa1.mp3"
 };
 let activeLetterAudio=null;
-function speakArabic(text){
- if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){alert("Овози номи ҳарф дар дастгоҳи шумо дастрас нест.");return;}
- window.speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance(text);utterance.lang="ar-SA";utterance.rate=0.78;
- const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>/^ar([_-]|$)/i.test(v.lang));if(voice)utterance.voice=voice;
- window.speechSynthesis.speak(utterance);
-}
 const letterResources={
  "ه":"https://www.quranmyway.com/makharij-al-huruf-%D8%B9-%D8%AD-%D8%AE/",
  "ح":"https://www.quranmyway.com/makharij-al-huruf-%D8%B9-%D8%AD-%D8%AE/",
