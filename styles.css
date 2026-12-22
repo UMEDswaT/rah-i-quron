@@ -195,3 +195,15 @@
 /* Дастури қадам ба қадами намоз */
 .namaz-page{max-width:900px;margin-inline:auto}.namaz-intro{line-height:1.8}.namaz-warning{margin:18px 0;padding:15px;border:1px solid #d9c58b;border-radius:13px;background:#fff9e8;line-height:1.8}.namaz-steps{display:grid;gap:12px;margin:16px 0}.namaz-step{display:grid;grid-template-columns:124px minmax(0,1fr);gap:15px;align-items:center;padding:14px;border:1px solid #e1e8e1;border-radius:15px;background:#fff}.namaz-picture{display:grid;place-items:center;min-height:112px;border-radius:12px;background:#f1f6f1}.namaz-picture svg{width:100%;max-width:118px;height:90px}.namaz-step h3{margin:4px 0 6px;color:#075b46}.namaz-step p{margin:0 0 7px;line-height:1.75}.namaz-step small{display:block;color:#65756d;line-height:1.65}.namaz-rakats,.namaz-arabic{margin:18px 0;padding:17px;border:1px solid #e1e8e1;border-radius:14px;background:#f8faf6}.namaz-rakats li{margin:8px 0;line-height:1.7}.namaz-table-wrap{overflow-x:auto}.namaz-table-wrap table{min-width:520px;width:100%}
 @media(max-width:520px){.namaz-step{grid-template-columns:88px minmax(0,1fr);gap:10px;padding:10px}.namaz-picture{min-height:95px}.namaz-picture svg{height:78px}.namaz-step p{font-size:13px}.namaz-step small{font-size:11px}}
+
+
+/* Қутбнамои қибла */
+.qibla-box{display:grid;justify-items:center;gap:16px;padding:20px 12px}
+.qibla-compass{width:min(76vw,280px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fff 0 58%,#e9f0e9 59% 62%,#d3dfd7 63% 100%);border:1px solid #b7c9bc;box-shadow:0 8px 24px #173d2a18}
+.qibla-compass-ring{position:relative;width:88%;height:88%;border:2px solid #477b61;border-radius:50%;display:grid;place-items:center;color:#174c38;font-weight:700}
+.qibla-north,.qibla-south,.qibla-east,.qibla-west{position:absolute;font-size:12px}
+.qibla-north{top:8px}.qibla-south{bottom:8px}.qibla-east{right:8px}.qibla-west{left:8px}
+.qibla-needle{position:absolute;width:100%;height:100%;display:grid;place-items:start center;font-size:34px;color:#b58b35;transform:rotate(0deg);transition:transform .2s ease}
+.qibla-needle span{margin-top:28px;text-shadow:0 1px 2px #fff}
+.qibla-center{z-index:1;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#075b46;color:#fff;border:3px solid #fff}
+.qibla-bearing{font-size:1.15rem;font-weight:700;text-align:center;color:#075b46}
