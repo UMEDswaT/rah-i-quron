@@ -1,13 +1,13 @@
 (function(){
 "use strict";
 const main=document.getElementById("main");
-const names={1:"Фотиҳа",105:"Фил",106:"Қурайш",107:"Моъун",108:"Кавсар",112:"Ихлос",113:"Фалақ",114:"Нос"};
+const names={1:"Фотиҳа",105:"Фил",106:"Қурайш",107:"Моъун",108:"Кавсар",109:"Кофирун",110:"Наср",112:"Ихлос",113:"Фалақ",114:"Нос"};
 const key="rqMemorizedSurahs";
 function saved(){try{const a=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(a)?a.filter(x=>Number.isInteger(x)):[]}catch(_){return[]}}
 function mark(id){const a=saved(),next=a.includes(id)?a.filter(x=>x!==id):[...a,id];try{localStorage.setItem(key,JSON.stringify(next))}catch(_){}return next.includes(id)}
 function renderPage(){
  const rows=window.QURAN_MEMORIZATION||[],quran=window.QURAN_SHORT_SURAHS||[];
- main.innerHTML='<article class="content-panel memorization-panel"><span class="eyebrow">ЁДГИРИИ ҚУРЪОН</span><h1>Сураҳоро аз ёд кунед</h1><p>Сураро интихоб кунед. Матни арабӣ ва навишти ёрирасони тоҷикӣ оят ба оят нишон дода мешаванд.</p><div class="notice">Навишти тоҷикӣ танҳо барои ёрии аввалия аст: баъзе овозҳои арабӣ дар тоҷикӣ ҳамтои дақиқ надоранд. Барои дурустии махраҷ ва таҷвид аз матни арабӣ, қироати устод ва аудио истифода баред. Ин навишт тарҷума нест.</div><div class="memorize-list" id="memorizeList"></div><section id="memorizeDetail" aria-live="polite"></section><p class="source-credit">Навишти ёрирасон бо муқоисаи манбаъҳои транскрипсия таҳия шудааст: <a href="https://quran.com/al-maun" target="_blank" rel="noopener">Quran.com (барои муқоисаи матн ва транскрипсияи лотинӣ)</a> · <a href="https://quran-sunna.ru/korotkie-sury-iz-korana-transkripciya/" target="_blank" rel="noopener">Quran-Sunna</a>. Матни арабӣ: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a>.</p></article>';
+ main.innerHTML='<article class="content-panel memorization-panel"><span class="eyebrow">ЁДГИРИИ ҚУРЪОН</span><h1>Сураҳоро аз ёд кунед</h1><p>Сураро интихоб кунед. Матни арабӣ ва навишти ёрирасони тоҷикӣ оят ба оят нишон дода мешаванд.</p><div class="notice">Навишти тоҷикӣ танҳо барои ёрии аввалия аст: баъзе овозҳои арабӣ дар тоҷикӣ ҳамтои дақиқ надоранд. Барои дурустии махраҷ ва таҷвид аз матни арабӣ, қироати устод ва аудио истифода баред. Ин навишт тарҷума нест.</div><div class="memorize-list" id="memorizeList"></div><section id="memorizeDetail" aria-live="polite"></section><p class="source-credit">Навишти ёрирасон бо муқоисаи манбаъҳои транскрипсия таҳия шудааст: <a href="https://quran.com/al-maun" target="_blank" rel="noopener">Моъун</a> · <a href="https://quran.com/al-kafirun" target="_blank" rel="noopener">Кофирун</a> · <a href="https://quran.com/an-nasr" target="_blank" rel="noopener">Наср</a> · <a href="https://quran-sunna.ru/korotkie-sury-iz-korana-transkripciya/" target="_blank" rel="noopener">Quran-Sunna</a>. Матни арабӣ: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a>.</p></article>';
  const list=document.getElementById("memorizeList");
  rows.forEach(item=>{
   const s=quran.find(x=>x.id===item.id);if(!s||s.ayahs.length!==item.ayahs.length)return;
