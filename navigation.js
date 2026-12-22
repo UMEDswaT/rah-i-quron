@@ -2,7 +2,7 @@
 "use strict";
 const main=document.getElementById("main"),original=window.render;
 if(typeof original!=="function"||!main)return;
-const aliases={memorize:"memorize",lessons:"start",letters:"start",harakat:"start",tajwid:"start",surahs:"surahs",duas:"duas",adhkar:"duas",prayer:"prayer",namaz:"namaz"};
+const aliases={memorize:"memorize",lessons:"start",letters:"start",harakat:"start",tajwid:"start",surahs:"surahs",duas:"adhkar",adhkar:"duas",prayer:"prayer",namaz:"namaz"};
 let current="home",stack=[];
 function back(){if(current==="home")return;const bar=document.createElement("div");bar.className="page-backbar";const b=document.createElement("button");b.className="back-button";b.type="button";b.textContent="← Бозгашт";b.addEventListener("click",()=>go(stack.pop()||"home",false));bar.appendChild(b);main.prepend(bar);}
 function schedule(){if(current!=="prayer")return;const p=main.querySelector(".content-panel");if(!p)return;const b=document.createElement("button");b.className="primary";b.dataset.go="namaz";b.textContent="Вақтҳои намозро бинед →";p.appendChild(b);}
