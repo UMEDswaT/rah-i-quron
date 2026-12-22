@@ -47,7 +47,7 @@ for (const [i, lesson] of lessons.entries()) {
   const expectedGlobal = surahs.slice(0, surahId - 1).reduce((sum, s) => sum + s.ayahs.length, 0) + ayahId;
   assert.equal(globalId, expectedGlobal, `Lesson ${i + 1} has the correct global audio index`);
 
-  const normalize = value => value.normalize("NFD")
+  const normalize = value => value.replace(/ٰ/g, "ا").normalize("NFD")
     .replace(/\p{M}/gu, "")
     .replace(/[ٱأإآ]/g, "ا")
     .replace(/ى/g, "ي")
