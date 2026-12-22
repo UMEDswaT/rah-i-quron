@@ -58,9 +58,13 @@ const letterResources={
  "ع":"https://www.quranmyway.com/makharij-al-huruf-%D8%B9-%D8%AD-%D8%AE/",
  "ذ":"https://imamfaisal.com/articulation/"
 };
+function openLetterResource(letter){
+ const resource=letterResources[letter]||"https://imamfaisal.com/articulation/";
+ window.open(resource,"_blank","noopener,noreferrer");
+}
 function playLetter(letter,name,button){
+ if(button.dataset.openResource==="true"){openLetterResource(letter);return;}
  if(activeLetterAudio){activeLetterAudio.pause();activeLetterAudio=null;}
- if(window.speechSynthesis)window.speechSynthesis.cancel();
  const label=button.querySelector("small");
  const url=letterAudio[letter];
  if(url){
@@ -68,12 +72,13 @@ function playLetter(letter,name,button){
   label.textContent="Бор мешавад…";
   audio.addEventListener("playing",()=>label.textContent="Қироат мешавад…",{once:true});
   audio.addEventListener("ended",()=>{label.textContent="Такрор кун";activeLetterAudio=null;});
-  audio.addEventListener("error",()=>{label.textContent="Манбаи дарси махраҷ";activeLetterAudio=null;},{once:true});
-  audio.play().catch(()=>{label.textContent="Манбаи дарси махраҷ";activeLetterAudio=null;});
+  const unavailable=()=>{label.textContent="Дарси махраҷро кушо";button.dataset.openResource="true";activeLetterAudio=null;};
+  audio.addEventListener("error",unavailable,{once:true});
+  audio.play().catch(unavailable);
  }else{
   label.textContent="Дарси махраҷро кушо";
-  const resource=letterResources[letter]||"https://imamfaisal.com/articulation/";
-  window.open(resource,"_blank","noopener,noreferrer");
+  button.dataset.openResource="true";
+  openLetterResource(letter);
  }
 }
 function addCourse(){
