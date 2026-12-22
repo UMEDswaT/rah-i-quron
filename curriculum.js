@@ -25,13 +25,13 @@ const KEY="rqCourseCompleted";
 function read(){try{return JSON.parse(localStorage.getItem(KEY)||"[]").filter(n=>Number.isInteger(n)&&n>=0&&n<lessons.length)}catch(_){return[]}}
 function save(a){try{localStorage.setItem(KEY,JSON.stringify([...new Set(a)]));return true}catch(_){return false}}
 const letterAudio={
- "ا":"https://www.imamfaisal.com/wp-content/uploads/jawf1.mp3",
  "ب":"https://www.imamfaisal.com/wp-content/uploads/tajwid_baa.mp3",
  "ت":"https://www.imamfaisal.com/wp-content/uploads/tajwid_taa.mp3",
  "ث":"https://www.imamfaisal.com/wp-content/uploads/tajwid_thaa.mp3",
- "د":"https://www.imamfaisal.com/wp-content/uploads/tajwid_daal.mp3",
  "ج":"https://www.imamfaisal.com/wp-content/uploads/tajwid_jeem1.mp3",
- "خ":"https://www.imamfaisal.com/wp-content/uploads/letter_khaa.mp3",
+ "خ":"https://www.imamfaisal.com/wp-content/uploads/tajwid_khaa.mp3",
+ "د":"https://www.imamfaisal.com/wp-content/uploads/tajwid_daal.mp3",
+ "ذ":"https://www.imamfaisal.com/wp-content/uploads/tajwid_dhaal.mp3",
  "ر":"https://www.imamfaisal.com/wp-content/uploads/tajwid_raa.mp3",
  "ز":"https://www.imamfaisal.com/wp-content/uploads/tajwid_zaa.mp3",
  "س":"https://www.imamfaisal.com/wp-content/uploads/tajwid_seen.mp3",
