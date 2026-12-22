@@ -1,4 +1,4 @@
-const CACHE = "rahi-quron-v31";
+const CACHE = "rahi-quron-v32";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,6 +6,7 @@ const ASSETS = [
   "./app.js",
   "./features.js",
   "./prayer.js",
+  "./audio.js",
   "./prayer-times.json",
   "./logo.svg",
   "./surahs-data.js",
