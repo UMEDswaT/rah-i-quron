@@ -15,5 +15,5 @@ assert.match(prayer,/function renderNamaz\(\)/,"Prayer lesson renderer must exis
 assert.match(prayer,/else if\(key==="namaz"\)\{renderNamaz\(\)/,"Namaz route must open learning guide");
 for(const phrase of ["Такбири таҳрима","Қиём: хондани қироат","Рукуъ","Қавма: рост истодан","Саҷдаи аввал","Ҷалса: байни ду саҷда","Саҷдаи дуюм","Қаъдаи охир ва салом","Ракъатҳои панҷ намоз"])assert.ok(prayer.includes(phrase),"Missing prayer lesson section: "+phrase);
 assert.match(prayer,/aria-label='Ҳолати рукуъ'/,"Prayer steps must include accessible illustrations");
-assert.match(nav.result.content,/\\["namaz","Тарзи намоз"/,"Sidebar must include separate prayer lesson route");
+assert.match(nav,/\\["namaz","Тарзи намоз"/,"Sidebar must include separate prayer lesson route");
 assert.match(cssContent,/\\.namaz-step/,"Prayer guide must have mobile styles");
