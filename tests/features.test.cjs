@@ -11,5 +11,9 @@ assert.match(features,/if\(key==="tasbih"\)[\s\S]*?updateGoal\(\)/,"Tasbih page 
 assert.match(features,/Шумора дар ҳамин телефон нигоҳ дошта мешавад/,"Tasbih must explain local persistence");
 assert.match(features,/Нигоҳдорӣ нашуд/,"Storage failures must be reported");
 assert.match(nav,/\["tasbih","Тасбеҳ"/,"Tasbih must be reachable from sidebar");
-assert.match(sw,/rahi-quron-v51/,"Service worker cache must be refreshed");
+assert.match(sw,/rahi-quron-v53/,"Service worker cache must be refreshed");
+assert.match(features,/function renderProgress\(\)/,"Learning progress dashboard must exist");
+assert.match(features,/rqCourseCompleted/,"Dashboard must read completed course lessons");
+assert.match(features,/rqMemorizedSurahs/,"Dashboard must read memorized surahs");
+assert.match(features,/\["progress","Пешрафти омӯзиш"/,"Progress dashboard must be in main navigation");
 console.log("Feature tests passed: tasbih counter and goal persistence, UI synchronization, error reporting, navigation and cache.");
