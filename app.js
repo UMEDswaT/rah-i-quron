@@ -148,7 +148,7 @@ function openSurah(id){
  const count=document.createElement("p");count.className="notice";count.textContent="Сураи №"+s.id+" · "+s.ayahs.length+" оят";detail.appendChild(count);
  const verses=document.createElement("div");verses.className="quran-verses";
  s.ayahs.forEach((text,index)=>{const row=document.createElement("div");row.className="quran-ayah";const number=document.createElement("span");number.className="ayah-number";number.textContent=String(index+1);const arabic=document.createElement("p");arabic.className="quran-arabic";arabic.dir="rtl";arabic.lang="ar";arabic.textContent=text;row.append(number,arabic);verses.appendChild(row);});
- detail.appendChild(verses);const note=document.createElement("p");note.className="notice";note.textContent="Тарҷумаи тоҷикӣ ва шарҳи оятҳо дар марҳилаи баъдӣ, баъд аз санҷиши манбаъ, илова мешаванд.";detail.appendChild(note);
+ detail.appendChild(verses);const note=document.createElement("p");note.className="notice";note.textContent="Тарҷумаи маъноҳои тоҷикӣ дар бахши поён, аз манбаи QuranEnc дастрас мешавад.";detail.appendChild(note);
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-surah-open]");if(b)openSurah(b.dataset.surahOpen);});
 document.addEventListener("input",e=>{if(e.target.id==="surahSearch")drawSurahList(e.target.value);});
@@ -325,8 +325,8 @@ document.addEventListener("input",e=>{if(e.target.id==="surahSearch")drawSurahLi
  async function loadTranslation(surahId,container,button){
   button.disabled=true;
   const cacheKey="translation:"+surahId;
-  const cached=cacheGet(cacheKey);
-  const cachedMeta=cacheGet("translation-meta",7*DAY);
+  const cached=net?await net.getPersistent(cacheKey):cacheGet(cacheKey);
+  const cachedMeta=net?await net.getPersistent("translation-meta",7*DAY):cacheGet("translation-meta",7*DAY);
   if(cached&&cached.verses&&cached.metadata){
    renderCached(cached.verses,container,cached.metadata,!net||!net.online());
    button.textContent="✓ Аз хотира нишон дода шуд";
@@ -351,10 +351,10 @@ document.addEventListener("input",e=>{if(e.target.id==="surahSearch")drawSurahLi
    if(!surah||!verses||verses.length!==surah.ayahs.length)throw new Error("Шумораи оятҳои тарҷума бо матни арабӣ мувофиқат накард; барои пешгирии иштибоҳ тарҷума нишон дода нашуд.");
    const normalized=verses.slice().sort((a,b)=>Number(a.aya)-Number(b.aya));
    for(let i=0;i<normalized.length;i++)if(Number(normalized[i].aya)!==i+1||typeof normalized[i].translation!=="string"||!normalized[i].translation.trim())throw new Error("Рақам ё матни яке аз оятҳои тарҷума нодуруст аст; тарҷума нишон дода нашуд.");
-   cacheSet("translation-meta",metadata);
-   cacheSet(cacheKey,{metadata,verses:normalized});
+   const metaSaved=net?await net.setPersistent("translation-meta",metadata):cacheSet("translation-meta",metadata);
+   const versesSaved=net?await net.setPersistent(cacheKey,{metadata,verses:normalized}):cacheSet(cacheKey,{metadata,verses:normalized});
    renderCached(normalized,container,metadata,false);
-   button.textContent="✓ Тарҷума бор ва нигоҳ дошта шуд";
+   button.textContent=versesSaved?"✓ Тарҷума бор ва нигоҳ дошта шуд":"Тарҷума бор шуд · нигоҳдорӣ муваффақ нашуд";
   }catch(error){
    if(cached){renderCached(cached.verses,container,cached.metadata,true);button.textContent="✓ Нусхаи нигоҳдошташуда · интернет хато дод";}
    else{container.textContent=(error&&error.message?error.message:"Хатои номаълум.")+" Матни арабӣ тағйир дода нашудааст. Саҳифаи аслӣ: "+SOURCE_URL;button.textContent="Такроран бор кардан";}
