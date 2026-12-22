@@ -49,7 +49,7 @@ jobs:
           node --check curriculum.js
           node --check features.js
           node --check prayer.js
-          node --check audio.js
+          node --check audio.js\n          node --check navigation.js\n          node --check hadiths.js
           node --check sw.js
           python -m py_compile scripts/update_prayer_times.py
           python -c 'import json,re; p=json.load(open("prayer-times.json", encoding="utf-8")); assert p["city"]=="Душанбе" and len(p["data"])==31 and all(re.fullmatch(r"\d{2}:\d{2}",r[k]) for r in p["data"] for k in ("fajr","dhuhr","asr","maghrib","isha")); print("Validated official prayer timetable")'
@@ -65,7 +65,7 @@ jobs:
           cp logo.svg assets/logo.svg
           cp icon.svg assets/icon.svg
           node -e 'const sharp=require("sharp"); Promise.all([sharp("icon.svg").resize(1024,1024,{fit:"contain",background:"#075b46"}).png().toFile("assets/icon.png"),sharp("logo.svg").resize(2048,2048,{fit:"contain",background:"#063f33"}).png().toFile("assets/splash.png")]).catch(e=>{console.error(e);process.exit(1)})'
-          cp index.html styles.css network.js app.js curriculum.js features.js prayer.js audio.js logo.svg icon.svg surahs-data.js prayer-times.json manifest.json sw.js SOURCES.md QURAN_TEXT_NOTICE.md www/
+          cp index.html styles.css network.js app.js curriculum.js features.js prayer.js audio.js navigation.js hadiths.js logo.svg icon.svg surahs-data.js prayer-times.json manifest.json sw.js SOURCES.md QURAN_TEXT_NOTICE.md www/
 
       - name: Create Android project
         run: npx cap add android
