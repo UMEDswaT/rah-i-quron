@@ -81,7 +81,7 @@ document.addEventListener("click",async e=>{
 });
 document.addEventListener("input",e=>{if(e.target.id==="quranSearchInput")searchQuran(e.target.value);});
 async function getOpenDuaData(cacheKey,url){
- const cached=window.RQNetwork?.cacheGet(cacheKey);
+ const cached=window.RQNetwork?.getPersistent?await window.RQNetwork.getPersistent(cacheKey):window.RQNetwork?.cacheGet(cacheKey);
  if(window.RQNetwork&&!window.RQNetwork.online()){
   if(cached)return {data:cached,cached:true};
   throw new Error("Интернет нест ва ин маълумот ҳанӯз дар телефон нигоҳ дошта нашудааст.");
@@ -89,7 +89,7 @@ async function getOpenDuaData(cacheKey,url){
  try{
   const response=await (window.RQNetwork?window.RQNetwork.fetchResponse(url,{headers:{Accept:"application/json"},timeout:14000,retries:1}):fetch(url,{headers:{Accept:"application/json"}}));
   if(!response.ok)throw new Error("Ҷавоби сервер: "+response.status);
-  const data=await response.json();window.RQNetwork?.cacheSet(cacheKey,data);
+  const data=await response.json();if(window.RQNetwork?.setPersistent)await window.RQNetwork.setPersistent(cacheKey,data);else window.RQNetwork?.cacheSet(cacheKey,data);
   return {data,cached:false};
  }catch(error){if(cached)return {data:cached,cached:true};throw error;}
 }
