@@ -24,6 +24,7 @@ const alphabet=[["ا","أَلِف"],["ب","بَاء"],["ت","تَاء"],["ث","�
 const KEY="rqCourseCompleted";
 function read(){try{return JSON.parse(localStorage.getItem(KEY)||"[]").filter(n=>Number.isInteger(n)&&n>=0&&n<lessons.length)}catch(_){return[]}}
 function save(a){try{localStorage.setItem(KEY,JSON.stringify([...new Set(a)]));return true}catch(_){return false}}
+function nextUnlocked(done=read()){for(let i=0;i<lessons.length;i++){if(!done.includes(i))return i;}return lessons.length;}
 const letterAudio={
  "ب":"https://www.imamfaisal.com/wp-content/uploads/tajwid_baa.mp3",
  "ت":"https://www.imamfaisal.com/wp-content/uploads/tajwid_taa.mp3",
@@ -115,12 +116,12 @@ function addCourse(){
   section.querySelector("#rqPrev").disabled=current===0;
   section.querySelector("#rqNext").disabled=current===lessons.length-1||!done.includes(current);
   section.querySelector("#rqNext").title=done.includes(current)?"":"Аввал саволро дуруст ҷавоб диҳед ва дарсро анҷом диҳед.";
-  section.querySelector(".course-index").querySelectorAll("button").forEach((b,i)=>{const unlocked=done.length?Math.max(...done)+1:0;b.disabled=i>unlocked;b.classList.toggle("is-current",i===current);b.classList.toggle("is-done",done.includes(i));b.title=b.disabled?"Аввал дарси пешинаро анҷом диҳед.":"";});
+  section.querySelector(".course-index").querySelectorAll("button").forEach((b,i)=>{const unlocked=nextUnlocked(done);b.disabled=i>unlocked;b.classList.toggle("is-current",i===current);b.classList.toggle("is-done",done.includes(i));b.title=b.disabled?"Аввал дарси пешинаро анҷом диҳед.":"";});
  }
  section.querySelector("#rqPrev").addEventListener("click",()=>{current=Math.max(0,current-1);draw();});
  section.querySelector("#rqNext").addEventListener("click",()=>{if(read().includes(current)){current=Math.min(lessons.length-1,current+1);draw();}});
  const index=section.querySelector(".course-index");
- lessons.forEach((item,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(i+1)+". "+item.t;b.addEventListener("click",()=>{const completed=read();const unlocked=completed.length?Math.max(...completed)+1:0;if(i<=unlocked){current=i;draw();}});index.appendChild(b);});
+ lessons.forEach((item,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(i+1)+". "+item.t;b.addEventListener("click",()=>{const completed=read();const unlocked=nextUnlocked(completed);if(i<=unlocked){current=i;draw();}});index.appendChild(b);});
  draw();
 }
 const baseRender=window.render;
