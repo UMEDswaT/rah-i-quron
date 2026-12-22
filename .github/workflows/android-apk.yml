@@ -62,7 +62,10 @@ jobs:
         run: |
           mkdir -p www assets
           cp logo.svg assets/logo.svg
-          cp index.html styles.css network.js app.js curriculum.js features.js prayer.js audio.js logo.svg surahs-data.js prayer-times.json manifest.json sw.js SOURCES.md QURAN_TEXT_NOTICE.md www/
+          cp icon.svg assets/icon.svg
+          base64 -d brand-icon.png.b64 > assets/icon.png
+          base64 -d brand-splash.png.b64 > assets/splash.png
+          cp index.html styles.css network.js app.js curriculum.js features.js prayer.js audio.js logo.svg icon.svg surahs-data.js brand-icon.png.b64 brand-splash.png prayer-times.json manifest.json sw.js SOURCES.md QURAN_TEXT_NOTICE.md www/
 
       - name: Create Android project
         run: npx cap add android
