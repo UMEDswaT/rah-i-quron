@@ -1,4 +1,4 @@
-const CACHE = "rahi-quron-v50";
+const CACHE = "rahi-quron-v51";
 const ASSETS = [
   "./",
   "./index.html",
