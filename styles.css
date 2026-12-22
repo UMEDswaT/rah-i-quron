@@ -86,3 +86,15 @@
 .network-status[data-state="offline"],.network-status[data-state="error"]{background:#fff0e8;color:#9a431f}
 .network-status[data-state="checking"]{background:#f1f2ed;color:#65756d}
 @media(max-width:420px){.network-status{max-width:92px;font-size:9px;padding:4px 6px}.top-clock{margin-right:5px;font-size:12px}}
+
+
+/* Курси з дарсҳои пайдарпай */
+.course-panel{margin-top:28px;padding:20px;border:1px solid var(--border,#d9e4dc);border-radius:16px;background:var(--surface,#fff)}
+.course-panel h2{margin-top:0}.course-panel h3{margin-bottom:6px}.course-panel .arabic-line{font-size:2rem;line-height:2.1;text-align:center;padding:14px;background:rgba(8,110,78,.06);border-radius:12px}
+.course-controls,.course-options{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0}
+.course-panel button{border:1px solid var(--border,#cbd8cf);border-radius:10px;padding:10px 14px;background:var(--surface,#fff);color:inherit;cursor:pointer}
+.course-panel button:disabled{opacity:.45;cursor:not-allowed}
+.course-panel button.primary{background:#075b46;color:#fff;border-color:#075b46}
+.course-panel .correct{color:#087443;font-weight:600}.course-panel .incorrect{color:#a33b2e}
+.course-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:18px}
+.course-index button{text-align:left;font-size:.9rem}
