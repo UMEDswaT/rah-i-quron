@@ -15,11 +15,12 @@ function shell(title,sub,body){return '<article class="content-panel feature-pan
 function renderFeature(key){
  const views={
  daily:()=>{const all=quran();if(!all.length)return shell("Ояти рӯз","Маълумоти сураҳо ҳоло бор нашудааст.","");const day=Math.floor(Date.now()/86400000);const s=all[(day*17)%all.length];const n=(day*31)%s.ayahs.length;return shell("Ояти рӯз","Ҳар рӯз як оят барои мутолиа ва тадаббур.",'<div class="daily-verse"><p class="quran-arabic" dir="rtl" lang="ar">'+esc(s.ayahs[n])+'</p><p class="notice">'+esc(s.tg)+' · сураи '+s.id+' · ояти '+(n+1)+'</p><button class="primary" data-open-daily="'+s.id+'" data-ayah="'+(n+1)+'">Кушодани сура</button></div><p class="source-credit">Матни арабӣ: Tanzil Project, Uthmani 1.1.</p>');},
- tasbih:()=>shell("Тасбеҳи электронӣ","Шумораи зикр дар ҳамин телефон нигоҳ дошта мешавад.",'<div class="tasbih-box"><div id="tasbihCount" class="tasbih-count">0</div><button id="tasbihTap" class="primary tasbih-tap">Зикр кардам</button><div class="surah-controls"><button id="tasbihMinus">− 1</button><button id="tasbihReset">Аз нав</button><button id="tasbih33">Ҳадаф 33</button><button id="tasbih99">Ҳадаф 99</button></div><p id="tasbihGoal" class="notice">Ҳадаф интихоб нашудааст.</p></div>'),
+ tasbih:()=>shell("Тасбеҳи электронӣ","Шумораи зикр дар ҳамин телефон нигоҳ дошта мешавад.",'<div class="tasbih-box"><div id="tasbihCount" class="tasbih-count">0</div><button id="tasbihTap" class="primary tasbih-tap">Зикр кардам</button><div class="surah-controls"><button id="tasbihMinus">− 1</button><button id="tasbihReset">Аз нав</button><button id="tasbih33">Ҳадаф 33</button><button id="tasbih99">Ҳадаф 99</button></div><p id="tasbihGoal" class="notice">Ҳадаф интихоб нашудааст.</p><p id="tasbihStatus" class="source-credit" role="status" aria-live="polite">Шумора дар ҳамин телефон нигоҳ дошта мешавад.</p></div>'),
  qsearch:()=>shell("Ҷустуҷӯи оятҳо","Ҷустуҷӯ дар матни арабии ҳамаи 114 сура. Барои ҷустуҷӯи маънои тоҷикӣ тарҷумаи сураро кушоед.",'<input id="quranSearchInput" class="search" type="search" placeholder="Калимаи арабиро ворид кунед…"><p id="quranSearchCount" class="notice">Калимаи арабиро ҷустуҷӯ кунед.</p><div id="quranSearchResults" class="surah-list"></div>'),
  adhkar:()=>shell("Дуо ва зикрҳои рӯзмарра","Маҷмӯаи Ҳиснул-муслим. Матни арабӣ ва истиноди манбаъ аз OpenDua бор карда мешаванд.",'<div class="surah-controls"><button class="bookmark" data-adhkar-load>Бор кардани рӯйхати зикрҳо</button></div><div id="adhkarStatus" class="notice">Барои гирифтани рӯйхати пурра интернет лозим аст. Матнҳои тасдиқнашуда илова карда намешаванд.</div><div id="adhkarList" class="surah-list"></div><div id="adhkarDetail"></div><p class="source-credit">'+esc(attribution)+' <a href="https://opendua.org/licence/data" target="_blank" rel="noopener">Иҷозатнома</a>.</p>')
  };
  main.innerHTML=views[key]();
+ if(key==="tasbih"){const count=document.getElementById("tasbihCount");if(count)count.textContent=String(getCount());updateGoal();}
  document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===key));
  document.getElementById("sidebar")?.classList.remove("open");
 }
@@ -68,14 +69,29 @@ function searchQuran(value){
  count.textContent="Ёфт шуд: "+found+" оят"+(found>100?" · 100 натиҷаи аввал нишон дода шуд":"");
 }
 function getCount(){try{return Math.max(0,Number(localStorage.getItem("rqTasbih")||0)||0)}catch(_){return 0}}
-function setCount(n){try{localStorage.setItem("rqTasbih",String(Math.max(0,n)))}catch(_){}const el=document.getElementById("tasbihCount");if(el)el.textContent=String(Math.max(0,n));}
-let goal=0;
+function getGoal(){try{const n=Number(localStorage.getItem("rqTasbihGoal")||0);return n===33||n===99?n:0}catch(_){return 0}}
+function setCount(n){
+ const value=Math.max(0,Math.floor(Number(n)||0));let saved=true;
+ try{localStorage.setItem("rqTasbih",String(value))}catch(_){saved=false}
+ const el=document.getElementById("tasbihCount");if(el)el.textContent=String(value);
+ updateGoal(value);const status=document.getElementById("tasbihStatus");
+ if(status)status.textContent=saved?"Шумора дар ҳамин телефон нигоҳ дошта мешавад.":"Нигоҳдорӣ нашуд — хотираи дастгоҳро санҷед.";
+ return saved;
+}
+function updateGoal(count=getCount()){
+ const g=document.getElementById("tasbihGoal");if(g)g.textContent=goal?"Ҳадаф: "+goal+" · боқимонда: "+Math.max(0,goal-count)+(count>=goal?" · ҳадаф иҷро шуд.":""):"Ҳадаф интихоб нашудааст.";
+}
+let goal=getGoal();
 document.addEventListener("click",async e=>{
  if(e.target.closest("#tasbihTap"))setCount(getCount()+1);
  if(e.target.closest("#tasbihMinus"))setCount(getCount()-1);
  if(e.target.closest("#tasbihReset"))setCount(0);
- if(e.target.closest("#tasbih33")||e.target.closest("#tasbih99")){goal=e.target.closest("#tasbih33")?33:99;const g=document.getElementById("tasbihGoal");if(g)g.textContent="Ҳадаф: "+goal+" · боқимонда: "+Math.max(0,goal-getCount());}
- if(e.target.closest("#tasbihTap")&&goal){const g=document.getElementById("tasbihGoal");if(g)g.textContent="Ҳадаф: "+goal+" · боқимонда: "+Math.max(0,goal-getCount());}
+ if(e.target.closest("#tasbih33")||e.target.closest("#tasbih99")){
+  goal=e.target.closest("#tasbih33")?33:99;let saved=true;
+  try{localStorage.setItem("rqTasbihGoal",String(goal))}catch(_){saved=false}
+  updateGoal();const status=document.getElementById("tasbihStatus");
+  if(status)status.textContent=saved?"Ҳадаф нигоҳ дошта шуд.":"Ҳадаф нигоҳ дошта нашуд — хотираи дастгоҳро санҷед.";
+ }
  if(e.target.closest("[data-open-daily]")){const b=e.target.closest("[data-open-daily]");openSurahAtAyah(Number(b.dataset.openDaily),Number(b.dataset.ayah||1));}
  if(e.target.closest("[data-adhkar-load]"))loadAdhkar();
 });
